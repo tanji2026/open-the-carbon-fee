@@ -1171,11 +1171,6 @@
         return Math.round(n).toLocaleString('zh-TW');
       }
 
-      function fmtDec(n, digits) {
-        if (n === null || n === undefined || Number.isNaN(n)) return '--';
-        return Number(n).toLocaleString('zh-TW', { minimumFractionDigits: digits, maximumFractionDigits: digits });
-      }
-
       function showToast(text) {
         const box = document.getElementById('toastBox');
         box.textContent = text;
@@ -2374,4 +2369,469 @@
         renderDataStatusUI();
         renderCitizenSelects();
         renderCitizenHome();
-        renderPriority
+        renderPriorityOutcome();
+        renderMethodTab();
+      }
+
+      function setSegmentedActive(selector, attr, activeValue) {
+        document.querySelectorAll(selector).forEach((b) => {
+          const active = b.getAttribute(attr) === activeValue;
+          b.className = active
+            ? selector.slice(1) + ' flex-1 py-1.5 rounded-md font-bold bg-ink text-paper'
+            : selector.slice(1) + ' flex-1 py-1.5 rounded-md font-medium text-muted';
+        });
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        try {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          return true;
+        } catch (err) {
+          console.error(err);
+          return false;
+        }
+      }
+
+      async function readCsvFileText(file) {
+        const buf = await file.arrayBuffer();
+        try {
+          return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+        } catch (e) {
+          return new TextDecoder('big5').decode(buf);
+        }
+      }
+
+      function exportStandaloneHtml() {
+        const jsonStr = JSON.stringify(EMBEDDED_STORE, null, 2).replace(/<\//g, '<\\/');
+        const regex = /<script id="embeddedDistrictData" type="application\/json">[\s\S]*?<\/script>/;
+        if (!regex.test(INITIAL_HTML_TEMPLATE)) {
+          showToast('匯出失敗：找不到內嵌資料區塊');
+          return;
+        }
+        const updatedHtml = INITIAL_HTML_TEMPLATE.replace(
+          regex,
+          () => '<script id="embeddedDistrictData" type="application/json">\n' + jsonStr + '\n  <\/script>'
+        );
+        const ok = triggerDownload('index.html', updatedHtml, 'text/html;charset=utf-8');
+        showToast(ok ? '已匯出獨立版 index.html' : '匯出失敗，請檢查瀏覽器下載設定');
+      }
+
+      function exportDistrictJson() {
+        const payload = {
+          meta: {
+            project: '碳開來看｜Open the Carbon Fee（新北示範版）',
+            exportedAt: new Date().toISOString().slice(0, 10),
+            loadedSources: EMBEDDED_STORE.loadedSources,
+            sourcePeriods: EMBEDDED_STORE.sourcePeriods,
+            formulaSettings: {
+              normMode: state.normMode,
+              aggMode: state.aggMode,
+              heatMetric: state.heatMetric,
+              p1Scope: state.p1Scope,
+              d3Mode: state.d3Mode,
+              weightH: state.weightH,
+              weightB: state.weightB
+            }
+          },
+          districts: state.computed.map((d) => ({
+            id: d.id,
+            name: d.name,
+            pop: d.pop,
+            households: d.households,
+            pop65: d.pop65,
+            h35: d.h35,
+            h36: d.h36,
+            jja: d.jja,
+            tot1Power: d.tot1Power,
+            tot1Mfg: d.tot1Mfg,
+            tot2: d.tot2,
+            p2: d.p2,
+            tpKwh: d.tpKwh,
+            tpUsersAvg: d.tpUsersAvg,
+            b1: d.b1,
+            avgHouseAge: d.avgHouseAge,
+            taxHouseUnits: d.taxHouseUnits,
+            b2RentRate: Number(d.b2Val.toFixed(2)),
+            ownNarrowRate: Number(d.ownNarrow.toFixed(2)),
+            ownKinRate: Number(d.ownKin.toFixed(2)),
+            rentO30N: d.rentO30N,
+            rentO30P25: d.rentO30P25,
+            rentO30P50: d.rentO30P50,
+            rentO30P75: d.rentO30P75,
+            elaQ1: d.elaQ1,
+            midLowP: d.midLowP,
+            midLowHh: d.midLowHh,
+            lowP: d.lowP,
+            lowHh: d.lowHh,
+            incP25: d.incP25,
+            incMed: d.incMed,
+            E: Number(d.E.toFixed(2)),
+            V: Number(d.V.toFixed(2)),
+            R: Number(d.R.toFixed(2)),
+            Seq: Math.round(d.Seq),
+            rRank: d.rRank,
+            seqRank: d.seqRank,
+            quadLabel: d.quadLabel,
+            cluster: state.kmeansMap.get(d.id).tech,
+            mcTop25Pct: state.mcMap.get(d.id) || 0,
+            validScoreItems: d.validCount
+          }))
+        };
+        const ok = triggerDownload('ntpc_29_real_data.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+        showToast(ok ? '已匯出 ntpc_29_real_data.json' : '匯出失敗，請檢查瀏覽器下載設定');
+      }
+
+      function initEvents() {
+        const elderBtn = document.getElementById('elderModeBtn');
+        elderBtn.addEventListener('click', () => {
+          state.elderMode = !state.elderMode;
+          document.documentElement.classList.toggle('elder-mode', state.elderMode);
+          elderBtn.setAttribute('aria-pressed', String(state.elderMode));
+          document.getElementById('elderModeLabel').textContent = state.elderMode ? '長輩模式：開' : '長輩模式：關';
+          elderBtn.className = state.elderMode
+            ? 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-ink bg-ink text-paper text-base font-bold transition-colors shrink-0'
+            : 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-ink/50 bg-white hover:bg-paperDeep text-ink text-base font-bold transition-colors shrink-0';
+          showToast(state.elderMode ? '已開啟長輩模式：字體放大、單欄閱讀' : '已切換回一般模式');
+        });
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+        });
+        document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
+        });
+
+        document.querySelectorAll('.toggle-law-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.getAttribute('data-target'));
+            if (!target) return;
+            const opened = target.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', String(opened));
+            const arrow = btn.querySelector('.law-arrow');
+            if (arrow) arrow.textContent = opened ? '▴' : '▾';
+          });
+        });
+
+        document.querySelectorAll('.accordion-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.getAttribute('data-acc-target'));
+            if (!target) return;
+            const opened = target.classList.toggle('hidden') === false;
+            btn.setAttribute('aria-expanded', String(opened));
+            const arrow = btn.querySelector('.acc-arrow');
+            if (arrow) arrow.textContent = opened ? '收合 ▴' : '展開 ▾';
+          });
+        });
+
+        const termModal = document.getElementById('termModal');
+        document.addEventListener('click', (ev) => {
+          const trigger = ev.target.closest('.term-trigger');
+          if (!trigger) return;
+          const info = TERM_GLOSSARY[trigger.getAttribute('data-term')];
+          if (!info) return;
+          document.getElementById('termModalTitle').textContent = info.title;
+          document.getElementById('termModalPlain').textContent = info.plain;
+          document.getElementById('termModalOfficial').textContent = info.official;
+          termModal.classList.remove('hidden');
+        });
+        document.getElementById('closeTermModalBtn').addEventListener('click', () => termModal.classList.add('hidden'));
+        termModal.addEventListener('click', (ev) => {
+          if (ev.target === termModal) termModal.classList.add('hidden');
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && !termModal.classList.contains('hidden')) {
+            termModal.classList.add('hidden');
+          }
+        });
+
+        document.getElementById('citizenDistrictSelect').addEventListener('change', (ev) => selectDistrict(ev.target.value));
+        document.querySelectorAll('.quick-district-btn').forEach((btn) => {
+          btn.addEventListener('click', () => selectDistrict(btn.getAttribute('data-id')));
+        });
+
+        document.querySelectorAll('.citizen-view-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.citizenView = btn.getAttribute('data-view');
+            document.querySelectorAll('.citizen-view-btn').forEach((b) => {
+              const active = b.getAttribute('data-view') === state.citizenView;
+              b.className = active
+                ? 'citizen-view-btn flex-1 sm:flex-none px-3.5 py-2 rounded-md font-bold bg-ink text-paper'
+                : 'citizen-view-btn flex-1 sm:flex-none px-3.5 py-2 rounded-md font-medium text-muted hover:text-ink';
+            });
+            renderCitizenRankList();
+          });
+        });
+
+        document.getElementById('toggleAll29Btn').addEventListener('click', () => {
+          state.showAll29 = !state.showAll29;
+          renderCitizenRankList();
+        });
+
+        document.getElementById('copyFamilyCardBtn').addEventListener('click', () => {
+          const d = state.computed.find((x) => x.id === state.selectedId);
+          if (!d) return;
+          const cl = state.kmeansMap.get(d.id);
+          const totalPlants = d.powerPlants.length + d.mfgPlants.length;
+          const plantLine = totalPlants === 0
+            ? '・2025 年列管大廠：無'
+            : '・2025 年列管大廠：共 ' + totalPlants + ' 座（電力供應業 ' + d.powerPlants.length + ' 座、製造業 ' + d.mfgPlants.length + ' 座）';
+          const oldLine = d.b1 !== null ? '・30 年以上老屋比例（2026Q3）：' + d.b1.toFixed(1) + '%' : '・30 年以上老屋比例：待匯入房屋稅籍 CSV';
+          const elderLine = d.d1Val !== null ? '・65 歲以上長輩比例（2026/11）：' + d.d1Val.toFixed(1) + '%' : '・65 歲以上長輩比例：待匯入戶政 CSV';
+          const msg = [
+            '【碳開來看｜新北市 ' + d.name + ' 重點整理】',
+            '區域特徵：' + cl.plainTag + '（' + d.quadLabel + '）',
+            d.citizenVerdict,
+            '・日最高溫 ≥35°C 年均天數（2020–2024）：' + d.h35.toFixed(2) + ' 天（≥36°C 為 ' + d.h36.toFixed(2) + ' 天）',
+            plantLine,
+            oldLine,
+            '・住宅租用率（2020 年普查）：' + d.b2Val.toFixed(1) + '%',
+            elderLine,
+            '・列冊獨居長輩（2026Q1）：' + fmtInt(d.elaQ1) + ' 人｜中低收：' + fmtInt(d.midLowP) + ' 人｜低收：' + fmtInt(d.lowP) + ' 人（各自獨立不相加）',
+            '（2026 年首期碳費實收 49.7 億元，其中公正轉型專款編列 2 億元。）'
+          ].join('\n');
+
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製「' + d.name + '」重點，可直接貼給家人');
+          } catch (err) {
+            console.error(err);
+            showToast('複製失敗，請手動選取文字');
+          }
+        });
+
+        document.querySelectorAll('.guess-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const picked = Number(btn.getAttribute('data-guess'));
+            document.querySelectorAll('.guess-btn').forEach((b) => {
+              const isMe = Number(b.getAttribute('data-guess')) === picked;
+              b.className = isMe
+                ? 'guess-btn px-4 py-3 rounded-lg border-2 border-ink bg-ink text-paper text-base font-bold transition-colors'
+                : 'guess-btn px-4 py-3 rounded-lg border border-ink/35 bg-paper hover:border-ink text-base font-bold text-muted transition-colors';
+            });
+            const title = document.getElementById('guessRevealTitle');
+            if (picked === 4) {
+              title.textContent = '猜對了：每收 100 元碳費，約有 4 元編給公正轉型專款。';
+            } else if (picked > 4) {
+              title.textContent = '實際比例比你猜的低：你選了約 ' + picked + ' 元，實際約為 4 元。';
+            } else {
+              title.textContent = '2026 年已經有編列專款：實際比例約為每 100 元占 4 元。';
+            }
+            document.getElementById('guessRevealBox').classList.remove('hidden');
+          });
+        });
+
+        document.querySelectorAll('.priority-choice-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.priorityChoice = btn.getAttribute('data-priority');
+            document.querySelectorAll('.priority-choice-btn').forEach((b) => {
+              const active = b.getAttribute('data-priority') === state.priorityChoice;
+              b.className = active
+                ? 'priority-choice-btn text-left p-5 rounded-lg border-2 border-ink bg-paper/80 transition-colors space-y-1.5'
+                : 'priority-choice-btn text-left p-5 rounded-lg border border-ink/35 bg-white hover:border-ink transition-colors space-y-1.5';
+            });
+            renderPriorityOutcome();
+          });
+        });
+
+        document.getElementById('jumpBackMyDistrictBtn').addEventListener('click', () => {
+          switchTab('home');
+        });
+
+        document.querySelectorAll('.wish-sample-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const w = btn.getAttribute('data-wish');
+            document.getElementById('citizenWishInput').value = w;
+            state.lastWishCheck = evaluateWishRedline(w);
+            renderWishResult();
+          });
+        });
+
+        document.getElementById('checkWishBtn').addEventListener('click', () => {
+          const txt = document.getElementById('citizenWishInput').value;
+          const res = evaluateWishRedline(txt);
+          if (!res) {
+            showToast('請先輸入一句建議，或點上方常見問題試試看');
+            return;
+          }
+          state.lastWishCheck = res;
+          renderWishResult();
+        });
+
+        document.getElementById('submitFeedbackBtn').addEventListener('click', () => {
+          state.feedbackCounts[state.priorityChoice] += 1;
+          renderFeedbackSummary();
+          document.getElementById('feedbackDoneBox').classList.remove('hidden');
+          showToast('已記下你的偏好（本機示意）');
+        });
+
+        document.getElementById('csvMultiInput').addEventListener('change', async (ev) => {
+          const files = Array.from(ev.target.files || []);
+          if (!files.length) return;
+          const okMsgs = [];
+          const errMsgs = [];
+          for (let i = 0; i < files.length; i++) {
+            try {
+              const text = await readCsvFileText(files[i]);
+              const res = applyOfficialCsv(files[i].name, text);
+              if (res.ok) okMsgs.push(res.msg);
+              else errMsgs.push(res.msg);
+            } catch (err) {
+              console.error(err);
+              errMsgs.push(files[i].name + '：讀取失敗');
+            }
+          }
+          ev.target.value = '';
+          if (okMsgs.length > 0) refreshAllCalculations();
+          if (errMsgs.length > 0 && okMsgs.length > 0) {
+            showToast('成功 ' + okMsgs.length + ' 份，略過 ' + errMsgs.length + ' 份（' + errMsgs[0] + '）');
+          } else if (errMsgs.length > 0) {
+            showToast(errMsgs[0]);
+          } else {
+            showToast(okMsgs[okMsgs.length - 1]);
+          }
+        });
+
+        document.getElementById('exportHtmlBtn').addEventListener('click', exportStandaloneHtml);
+        document.getElementById('exportJsonBtn').addEventListener('click', exportDistrictJson);
+
+        document.querySelectorAll('.norm-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.normMode = btn.getAttribute('data-norm');
+            setSegmentedActive('.norm-btn', 'data-norm', state.normMode);
+            refreshAllCalculations();
+          });
+        });
+
+        document.querySelectorAll('.agg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.aggMode = btn.getAttribute('data-agg');
+            setSegmentedActive('.agg-btn', 'data-agg', state.aggMode);
+            refreshAllCalculations();
+          });
+        });
+
+        document.querySelectorAll('.color-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.colorMode = btn.getAttribute('data-color');
+            setSegmentedActive('.color-btn', 'data-color', state.colorMode);
+            renderMethodTab();
+          });
+        });
+
+        document.querySelectorAll('.hmetric-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.heatMetric = btn.getAttribute('data-hmetric');
+            setSegmentedActive('.hmetric-btn', 'data-hmetric', state.heatMetric);
+            refreshAllCalculations();
+          });
+        });
+
+        document.querySelectorAll('.p1scope-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.p1Scope = btn.getAttribute('data-p1scope');
+            setSegmentedActive('.p1scope-btn', 'data-p1scope', state.p1Scope);
+            refreshAllCalculations();
+          });
+        });
+
+        document.querySelectorAll('.d3mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.d3Mode = btn.getAttribute('data-d3mode');
+            setSegmentedActive('.d3mode-btn', 'data-d3mode', state.d3Mode);
+            refreshAllCalculations();
+          });
+        });
+
+        const wHSlider = document.getElementById('wHSlider');
+        const wBSlider = document.getElementById('wBSlider');
+        wHSlider.addEventListener('input', (ev) => {
+          const v = Number(ev.target.value);
+          state.weightH = v / 100;
+          document.getElementById('wHLabel').textContent = v + '% / ' + (100 - v) + '%';
+          calculateAll();
+          renderCitizenHome();
+          renderPriorityOutcome();
+          renderMethodTab();
+        });
+        wBSlider.addEventListener('input', (ev) => {
+          const v = Number(ev.target.value);
+          state.weightB = v / 100;
+          document.getElementById('wBLabel').textContent = v + '% / ' + (100 - v) + '%';
+          calculateAll();
+          renderCitizenHome();
+          renderPriorityOutcome();
+          renderMethodTab();
+        });
+
+        document.getElementById('resetFormulaBtn').addEventListener('click', () => {
+          state.normMode = 'pr';
+          state.aggMode = 'geo';
+          state.heatMetric = 'h35';
+          state.p1Scope = 'all';
+          state.d3Mode = 'mid';
+          state.weightH = 0.50;
+          state.weightB = 0.50;
+          wHSlider.value = 50;
+          wBSlider.value = 50;
+          document.getElementById('wHLabel').textContent = '50% / 50%';
+          document.getElementById('wBLabel').textContent = '50% / 50%';
+          setSegmentedActive('.norm-btn', 'data-norm', 'pr');
+          setSegmentedActive('.agg-btn', 'data-agg', 'geo');
+          setSegmentedActive('.hmetric-btn', 'data-hmetric', 'h35');
+          setSegmentedActive('.p1scope-btn', 'data-p1scope', 'all');
+          setSegmentedActive('.d3mode-btn', 'data-d3mode', 'mid');
+          refreshAllCalculations();
+          showToast('已恢復等權與預設口徑');
+        });
+
+        document.getElementById('runMcBtn').addEventListener('click', () => {
+          runMonteCarlo(1000);
+          renderCitizenHome();
+          renderMethodTab();
+          showToast('已完成 1,000 次權重敏感度重算');
+        });
+
+        document.querySelectorAll('.mfilter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.methodFilter = btn.getAttribute('data-mfilter');
+            document.querySelectorAll('.mfilter-btn').forEach((b) => {
+              const active = b.getAttribute('data-mfilter') === state.methodFilter;
+              b.className = active
+                ? 'mfilter-btn px-3 py-1.5 rounded-lg font-bold bg-ink text-paper'
+                : 'mfilter-btn px-3 py-1.5 rounded-lg border border-ink/35 bg-paper text-ink font-medium';
+            });
+            renderMethodTab();
+          });
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        try {
+          initEvents();
+          refreshAllCalculations();
+          renderLedger();
+          renderFeedbackSummary();
+        } catch (err) {
+          console.error('初始化錯誤：', err);
+          showToast('頁面初始化發生錯誤，請檢查主控台訊息');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
