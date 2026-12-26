@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>碳開來看｜Open the Carbon Fee</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['Inter', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            paper: '#F6F4EE',
+            paperDeep: '#EDE9DF',
+            ink: '#1F1E1B',
+            muted: '#5C5852',
+            line: '#DDD8CE',
+            alert: '#8C3B2B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-paper: #F6F4EE;
+      --bg-paper-deep: #EDE9DF;
+      --bg-card: #FFFFFF;
+      --text-ink: #1F1E1B;
+      --text-muted: #5C5852;
+      --border-line: #DDD8CE;
+      --alert-rust: #8C3B2B;
+    }
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-ink);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+    .term-trigger {
+      display: inline;
+      font-weight: 700;
+      color: var(--text-ink);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px dotted #5C5852;
+      padding: 0 2px 1px;
+      margin: 0 1px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .term-trigger:hover,
+    .term-trigger:focus-visible {
+      background-color: var(--bg-paper-deep);
+      border-bottom-style: solid;
+      border-bottom-color: var(--text-ink);
+      outline: none;
+    }
+    .toggle-law-btn,
+    .arrow-link-btn {
+      text-decoration: none;
+    }
+    .toggle-law-btn .link-text,
+    .arrow-link-btn .link-text {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.5px;
+    }
+    .toggle-law-btn .law-arrow,
+    .arrow-link-btn .law-arrow {
+      display: inline-block;
+      text-decoration: none !important;
+      font-style: normal;
+      line-height: 1;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--text-ink);
+      outline-offset: 2px;
+    }
+    input[type="range"] {
+      accent-color: #1F1E1B;
+      cursor: pointer;
+    }
+    .scatter-dot {
+      transition: r 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+    .scatter-dot:hover {
+      opacity: 1 !important;
+    }
+    html.elder-mode {
+      font-size: 20px;
+    }
+    html.elder-mode body {
+      background-color: #F6F4EE;
+      color: #000000;
+      line-height: 1.9;
+    }
+    html.elder-mode .text-xs {
+      font-size: 0.875rem !important;
+      line-height: 1.75 !important;
+    }
+    html.elder-mode .text-sm {
+      font-size: 0.95rem !important;
+      line-height: 1.8 !important;
+    }
+    html.elder-mode .text-muted {
+      color: #1F1E1B !important;
+    }
+    html.elder-mode .border-line {
+      border-color: #5C5852 !important;
+    }
+    html.elder-mode button:not(.term-trigger):not(.inline-link-btn),
+    html.elder-mode select {
+      min-height: 52px;
+    }
+    html.elder-mode .term-trigger {
+      border-bottom: 2px solid #000000;
+      background-color: #EDE9DF;
+      padding: 0 4px;
+    }
+    html.elder-mode .elder-single-col {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-paper text-ink antialiased selection:bg-paperDeep selection:text-ink">
+
+  <div class="border-b border-line bg-paperDeep/70 text-sm text-ink">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <p id="topStatusBannerText" class="leading-relaxed">
+        <strong>資料狀態：</strong>已內嵌新北市 29 區 6 項算分指標與租金背景真實資料；可於「計算與來源」匯入 3 份官方 CSV 補齊全部 9 項算分指標並匯出獨立版 HTML。
+      </p>
+      <button type="button" data-jump-tab="method" class="inline-link-btn self-start sm:self-auto shrink-0 font-bold underline underline-offset-4 hover:opacity-75">
+        補齊 CSV 與看算式
+      </button>
+    </div>
+  </div>
+
+  <header class="bg-paper/95 backdrop-blur border-b border-line sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h1 class="text-2xl sm:text-3xl font-bold text-ink tracking-tight">碳開來看</h1>
+            <span class="px-2.5 py-0.5 rounded-full border border-ink/40 bg-white text-ink text-sm font-medium shrink-0">新北示範版</span>
+          </div>
+          <p class="text-sm text-muted font-mono mt-0.5">Open the Carbon Fee</p>
+        </div>
+        <button id="elderModeBtn" type="button" aria-pressed="false" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border-2 border-ink/50 bg-white hover:bg-paperDeep text-ink text-base font-bold transition-colors shrink-0">
+          <span id="elderModeLabel">長輩模式：關</span>
+        </button>
+      </div>
+      <nav class="flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-1 -mb-px" aria-label="網站主要分頁">
+        <button type="button" data-tab="intro" class="tab-btn py-2.5 text-base font-bold border-b-2 border-ink text-ink transition-colors">首頁</button>
+        <button type="button" data-tab="home" class="tab-btn py-2.5 text-base font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors">查我家</button>
+        <button type="button" data-tab="ledger" class="tab-btn py-2.5 text-base font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors">看帳本</button>
+        <button type="button" data-tab="next" class="tab-btn py-2.5 text-base font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors">排明年</button>
+        <button type="button" data-tab="method" class="tab-btn py-2.5 text-base font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors sm:ml-auto">計算與來源</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-7 sm:py-10">
+
+    <section id="panel-intro" class="tab-panel space-y-9 sm:space-y-10">
+      <div class="space-y-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink leading-snug">臺灣開始收碳費了，這筆錢跟生活有什麼關係？</h2>
+        <p class="text-base sm:text-lg text-muted leading-relaxed">
+          這裡把原本分散在預算書、開放資料與公文裡的公開數字整理成白話版本，讓你一次看懂首期碳費收了多少、排定用在哪些項目，以及各區面臨的高溫、排放、老屋與居民脆弱壓力。
+        </p>
+        <p class="pt-1 text-base text-ink border-l-2 border-ink pl-4 leading-relaxed">
+          <strong>目前範圍：</strong>全國碳費與基金帳本已整理完成；各區比較收錄 <strong>新北市 29 行政區</strong> 真實公開統計，其他縣市日後可依相同口徑擴充。
+        </p>
+      </div>
+
+      <hr class="border-line" />
+
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-ink">三個基本問題，先快速了解</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 elder-single-col">
+          <div class="bg-white rounded-xl border border-line p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="text-sm font-mono font-bold text-muted">01 · 誰要繳費</div>
+              <h4 class="text-lg font-bold text-ink leading-snug">不是一般家庭，也不是街邊小店。</h4>
+              <p class="text-base text-muted leading-relaxed">
+                只有每年排碳達 2.5 萬公噸以上的電力、燃氣和製造業大廠要繳 <button type="button" class="term-trigger" data-term="carbonFee">碳費</button>。2026 年 6 月已完成第一期申報，共 <strong class="text-ink">240 家企業、461 家工廠</strong>繳了 <strong class="text-ink">49.7 億元</strong>。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-line p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="text-sm font-mono font-bold text-muted">02 · 費率與去向</div>
+              <h4 class="text-lg font-bold text-ink leading-snug">一般費率 300 元，承諾減碳可享折扣。</h4>
+              <p class="text-base text-muted leading-relaxed">
+                工廠提出 <button type="button" class="term-trigger" data-term="voluntaryPlan">自主減量計畫</button> 通過審核，可改用每公噸 <strong class="text-ink">50 元或 100 元</strong>繳費；首期有 <strong class="text-ink">402 家</strong>適用折扣價。收入全數進入 <button type="button" class="term-trigger" data-term="ghgFund">溫室氣體管理基金</button>，專款用於減碳、氣候調適與相關配套。
+              </p>
+            </div>
+            <div>
+              <button type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="introLaw2" aria-expanded="false">
+                <span class="link-text">看規定依據</span>
+                <span class="law-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div id="introLaw2" class="hidden mt-3 pt-3 border-t border-line text-sm text-muted leading-relaxed">
+                依《氣候變遷因應法》第 28、29、32 條及《溫室氣體管理基金收支保管及運用辦法》（2026 年 9 月 14 日修正，民國 115 年）。
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-line p-5 sm:p-6 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="text-sm font-mono font-bold text-muted">03 · 法定限制</div>
+              <h4 class="text-lg font-bold text-ink leading-snug">不能直接發放現金或補貼電費。</h4>
+              <p class="text-base text-muted leading-relaxed">
+                現行法規未開放一般個人直接請領基金補助，必須透過地方政府、研究機構或社福單位申請辦理。反映高溫或老屋需求時，需對應現行合法管道提出。
+              </p>
+            </div>
+            <div>
+              <button type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="introLaw3" aria-expanded="false">
+                <span class="link-text">看規定依據</span>
+                <span class="law-arrow" aria-hidden="true">▾</span>
+              </button>
+              <div id="introLaw3" class="hidden mt-3 pt-3 border-t border-line text-sm text-muted leading-relaxed">
+                依《氣候變遷因應法》第 33 條及《溫室氣體減量技術及氣候變遷調適補助辦法》（2026 年 7 月 14 日發布，民國 115 年）第 2 條，補助對象不含一般自然人。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="border-line" />
+
+      <div class="space-y-4">
+        <h3 class="text-lg font-bold text-ink">想從哪裡開始看？</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 elder-single-col">
+          <button type="button" data-jump-tab="ledger" class="text-left p-5 rounded-xl bg-white border-2 border-ink hover:bg-paperDeep/70 transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">看 49.7 億元帳本 →</div>
+            <p class="text-sm sm:text-base text-muted leading-relaxed">查看首期碳費來源、每 100 元預算分配與尚未公開的項目。</p>
+          </button>
+
+          <button type="button" data-jump-tab="home" class="text-left p-5 rounded-xl bg-white border border-ink/35 hover:border-ink hover:bg-paperDeep/40 transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">查我家那區狀況 →</div>
+            <p class="text-sm sm:text-base text-muted leading-relaxed">從新北市 29 行政區選一區，查看高溫、列管大廠、居住與居民結構。</p>
+          </button>
+
+          <button type="button" data-jump-tab="next" class="text-left p-5 rounded-xl bg-white border border-ink/35 hover:border-ink hover:bg-paperDeep/40 transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">試排明後年優先順序 →</div>
+            <p class="text-sm sm:text-base text-muted leading-relaxed">切換不同分配原則觀察各區排序變化，並對照現行規定。</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-home" class="tab-panel hidden space-y-8">
+      <div class="space-y-5">
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-bold text-ink leading-snug">查我家：新北市 29 行政區真實資料</h2>
+          <p class="text-base text-muted leading-relaxed">
+            選擇一個新北市行政區，看看這區跟其他 28 區相比，在高溫日數、列管排放源、老屋與租屋以及居民社經結構上的差異。
+          </p>
+          <p id="homeDataNote" class="text-sm text-muted"></p>
+        </div>
+
+        <div class="space-y-3">
+          <label for="citizenDistrictSelect" class="block text-sm font-bold text-ink">請選擇新北市行政區（共 29 區）</label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <select id="citizenDistrictSelect" class="w-full sm:flex-1 px-4 py-3 rounded-lg border-2 border-ink bg-white text-base sm:text-lg font-bold text-ink"></select>
+            <button id="copyFamilyCardBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-ink hover:bg-ink/85 text-paper text-base font-bold transition-colors shrink-0">
+              複製這區重點傳給家人
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm sm:text-base text-muted">
+            <span>快速切換：</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="banqiao">板橋區</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="sanchong">三重區</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="tucheng">土城區</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="shulin">樹林區</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="taishan">泰山區</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="pingxi">平溪區</button>
+            <span aria-hidden="true">·</span>
+            <button type="button" class="quick-district-btn inline-link-btn font-bold text-ink underline underline-offset-4 hover:opacity-70" data-id="linkou">林口區</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-6">
+        <div class="space-y-3 pb-6 border-b border-line">
+          <div class="flex flex-wrap items-baseline justify-between gap-3">
+            <h3 id="citizenDistrictName" class="text-2xl sm:text-3xl font-bold text-ink">板橋區</h3>
+            <button type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="citizenSourceBox" aria-expanded="false">
+              <span class="link-text">看這區資料年份與來源</span>
+              <span class="law-arrow" aria-hidden="true">▾</span>
+            </button>
+          </div>
+
+          <p class="text-sm sm:text-base text-muted">
+            區域特徵：<strong id="citizenTypeTag" class="text-ink">載入中</strong>
+            <span class="mx-2 text-line">|</span>
+            <span id="citizenCompletenessTag">資料狀態計算中</span>
+          </p>
+          <p id="citizenVerdictText" class="text-lg font-medium text-ink leading-relaxed pt-1"></p>
+          <p class="text-sm sm:text-base text-muted">
+            <span id="citizenConfidenceText"></span>
+            <button type="button" data-jump-tab="method" class="inline-link-btn ml-1.5 font-bold text-ink underline underline-offset-4 hover:opacity-70">看我們怎麼比</button>
+          </p>
+
+          <div id="citizenSourceBox" class="hidden mt-3 pt-3 border-t border-line text-sm text-muted leading-relaxed space-y-1.5">
+            <div id="citizenSourceDetails"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 elder-single-col">
+          <div class="border-t border-line pt-4 space-y-2">
+            <div class="text-sm font-bold text-muted">01 · 夏天有多熱（2020–2024 年 5 年均）</div>
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span id="cardHeatDays" class="text-3xl font-bold font-mono text-ink">--</span>
+              <span class="text-base text-ink">天／年（日最高溫達 35°C 以上）</span>
+            </div>
+            <p id="cardHeatSub" class="text-sm font-mono text-ink"></p>
+            <p id="cardHeatNote" class="text-sm sm:text-base text-muted leading-relaxed"></p>
+          </div>
+
+          <div class="border-t border-line pt-4 space-y-2">
+            <div class="text-sm font-bold text-muted">02 · 附近有沒有列管大廠（2025 年盤查）</div>
+            <div id="cardFactoryHeadline" class="text-lg sm:text-xl font-bold text-ink"></div>
+            <div id="cardFactoryBreakdown" class="text-sm sm:text-base text-ink space-y-1.5"></div>
+            <p id="cardFactoryNote" class="text-sm text-muted leading-relaxed"></p>
+          </div>
+
+          <div class="border-t border-line pt-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-bold text-muted">03 · 老屋與租屋狀況</span>
+              <button type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="houseYearNote" aria-expanded="false">
+                <span class="link-text">看口徑與年份</span>
+                <span class="law-arrow" aria-hidden="true">▾</span>
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-4 elder-single-col">
+              <div>
+                <div class="text-sm text-muted">30 年以上老屋（2026Q3）</div>
+                <div id="cardOldHouse" class="text-2xl font-bold font-mono text-ink mt-0.5">--</div>
+              </div>
+              <div>
+                <div class="text-sm text-muted">住宅租用率（2020 年普查）</div>
+                <div id="cardRentRate" class="text-2xl font-bold font-mono text-ink mt-0.5">--%</div>
+              </div>
+            </div>
+            <p id="cardOwnRateLine" class="text-sm text-muted"></p>
+            <div id="cardRentBurdenBox" class="text-sm sm:text-base text-ink leading-relaxed pt-1 border-t border-line/60"></div>
+            <div id="houseYearNote" class="hidden border-l-2 border-ink/50 pl-3.5 text-sm text-muted leading-relaxed">
+              租用率與自有率來自十年一次的人口及住宅普查（2020 年 11 月），自有率採主計總處狹義「自有」欄並另註非同住親屬擁有比例。租金統計截至 2026 年 3 月 31 日，鎖定「整戶(層) × 30 年以上」四分位數；因不跨年度除以 2023 年所得，租金僅作背景展示、不計入居住脆弱分數。
+            </div>
+          </div>
+
+          <div class="border-t border-line pt-4 space-y-3">
+            <div class="text-sm font-bold text-muted">04 · 用電與居民狀況</div>
+            <div>
+              <div class="text-sm text-muted">每表燈非營業用戶平均年用電（2025 年，不含高壓與特高壓工業）</div>
+              <div class="flex flex-wrap items-baseline gap-1.5 mt-0.5">
+                <span id="cardElectricity" class="text-2xl font-bold font-mono text-ink">--</span>
+                <span id="cardElectricityUnit" class="text-sm text-ink">度／用戶</span>
+              </div>
+              <p class="text-xs text-muted mt-0.5">註：以臺電表燈非營業用年均用戶數計，含分表與空屋基本電表，非實住家戶。</p>
+            </div>
+            <div class="space-y-2.5 pt-1">
+              <p class="text-sm text-ink border-l-2 border-alert pl-3 leading-relaxed">
+                同一位居民可能同時符合高齡、獨居或社福身分，下列低收入戶與中低收入戶等數字皆各自獨立、不可相加。
+              </p>
+              <div id="cardResidentsList" class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3 text-sm pt-1 elder-single-col"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-1">
+            <h3 class="text-xl font-bold text-ink">換個角度看新北市 29 行政區</h3>
+            <p id="citizenRankExplain" class="text-sm sm:text-base text-muted">
+              目前依「每區平均壓力」排序：人口較少的區域不會被大區蓋過。
+            </p>
+          </div>
+          <div class="inline-flex w-full sm:w-auto rounded-lg border border-ink/35 bg-white p-1 text-sm sm:text-base shrink-0">
+            <button type="button" data-view="intensity" class="citizen-view-btn flex-1 sm:flex-none px-3.5 py-2 rounded-md font-bold bg-ink text-paper">
+              每區平均壓力
+            </button>
+            <button type="button" data-view="scale" class="citizen-view-btn flex-1 sm:flex-none px-3.5 py-2 rounded-md font-medium text-muted hover:text-ink">
+              涵蓋人口規模
+            </button>
+          </div>
+        </div>
+
+        <div id="citizenRankList" class="bg-white rounded-xl border border-line divide-y divide-line overflow-hidden"></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 text-sm sm:text-base">
+          <button id="toggleAll29Btn" type="button" class="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-ink/45 bg-white hover:bg-paperDeep font-bold text-ink">
+            展開全部 29 行政區
+          </button>
+          <button type="button" data-jump-tab="method" class="arrow-link-btn inline-link-btn inline-flex items-center gap-1 self-start sm:self-auto font-bold text-ink hover:opacity-75">
+            <span class="link-text">想知道排序怎麼算？前往「計算與來源」</span>
+            <span class="law-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-ledger" class="tab-panel hidden space-y-8">
+      <div class="space-y-1.5">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink leading-snug">首期碳費收了多少，目前排定怎麼用？</h2>
+        <p class="text-base text-muted leading-relaxed">以下將「實際收進來的錢」與「2026 年預算書原本排定要花的錢」分開呈現，想查法規與預算書出處可直接點開下方小連結。</p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div class="text-sm font-bold text-muted">看帳本前的小測驗</div>
+          <h3 class="text-lg sm:text-xl font-bold text-ink leading-snug">
+            2026 年首期碳費實收 49.7 億元，你覺得政府每收 100 元，大約編了幾元給「公正轉型」專款？
+          </h3>
+        </div>
+
+        <div id="guessButtonsRow" class="grid grid-cols-2 sm:grid-cols-4 gap-3 elder-single-col">
+          <button type="button" data-guess="35" class="guess-btn px-4 py-3 rounded-lg border border-ink/35 bg-paper hover:border-ink text-base font-bold text-ink transition-colors">約 35 元</button>
+          <button type="button" data-guess="15" class="guess-btn px-4 py-3 rounded-lg border border-ink/35 bg-paper hover:border-ink text-base font-bold text-ink transition-colors">約 15 元</button>
+          <button type="button" data-guess="4" class="guess-btn px-4 py-3 rounded-lg border border-ink/35 bg-paper hover:border-ink text-base font-bold text-ink transition-colors">約 4 元</button>
+          <button type="button" data-guess="0" class="guess-btn px-4 py-3 rounded-lg border border-ink/35 bg-paper hover:border-ink text-base font-bold text-ink transition-colors">0 元（尚未編列）</button>
+        </div>
+
+        <div id="guessRevealBox" class="hidden pt-4 border-t border-line space-y-1.5">
+          <div id="guessRevealTitle" class="text-lg font-bold text-ink"></div>
+          <p class="text-base text-muted leading-relaxed">
+            實際數字是<strong class="text-ink">約 4 元</strong>（2026 年首期碳費實收 49.7 億元，同年 <button type="button" class="term-trigger" data-term="justTransition">公正轉型</button> 專款編列 2 億元，占約 4.02%）。下方列出完整收支與尚未公開的細項。
+          </p>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 elder-single-col">
+          <div class="bg-white rounded-xl border border-line p-5 sm:p-6 space-y-2.5">
+            <div class="text-sm font-bold text-muted">實際收進來的金額</div>
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-bold font-mono text-ink">49.7</span>
+              <span class="text-base font-bold text-muted">億元（2026 年首期碳費）</span>
+            </div>
+            <p class="text-base text-muted leading-relaxed">
+              共有 240 家企業、461 家工廠在 2026 年 6 月 1 日前完成繳費。原本 2026 年預算書預估收 45 億元，實際多收約 4.7 億元。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-line p-5 sm:p-6 space-y-2.5">
+            <div class="text-sm font-bold text-muted">2026 年原本排定支出的預算</div>
+            <div class="flex flex-wrap items-baseline gap-2">
+              <span class="text-3xl sm:text-4xl font-bold font-mono text-ink">40.56</span>
+              <span class="text-base font-bold text-muted">億元（2026 年基金支出預算）</span>
+            </div>
+            <p class="text-base text-muted leading-relaxed">
+              碳費全數存入 <button type="button" class="term-trigger" data-term="ghgFund">溫室氣體管理基金</button>。依原預算書，碳費估收 45 億元加計其他零星基金收入（約 0.09 億元），扣除 40.56 億元支出後，原預估本期賸餘約 4.53 億元（實際決算待年底核定）。2027 年預算案暫估收 50 億元、支出 42.48 億元。
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <button type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="ledgerSourceNote" aria-expanded="false">
+            <span class="link-text">看收支數字出處</span>
+            <span class="law-arrow" aria-hidden="true">▾</span>
+          </button>
+          <div id="ledgerSourceNote" class="hidden mt-2.5 bg-white rounded-lg border border-line p-4 text-sm text-muted leading-relaxed">
+            首期實收 49.7 億元取自環境部氣候變遷署 2026 年 6 月申報繳費統計；40.56 億元支出與 2027 年預算案取自環境部 2026 年度（民國 115 年）及 2027 年度（民國 116 年）溫室氣體管理基金附屬單位分預算書。「實收金額」與「事前核定支出預算」屬不同階段數字，不直接相減作為年底餘額。
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-6">
+        <div class="space-y-1">
+          <h3 class="text-xl font-bold text-ink">依 2026 年預算書，每編 100 元如何分配？</h3>
+          <p class="text-sm sm:text-base text-muted">以 2026 年度支出預算 40.56 億元換算為每 100 元（橫條滿格為 100 元，依真實比例繪製）。</p>
+        </div>
+
+        <div id="per100Bars" class="divide-y divide-line"></div>
+
+        <div class="pt-4 border-t border-line space-y-3">
+          <h4 class="text-base sm:text-lg font-bold text-ink">關心一般居民與高溫調適，主要對照這三筆預算</h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 elder-single-col text-sm sm:text-base">
+            <div class="space-y-1">
+              <div class="font-bold text-ink">公正轉型專款（2 億元）</div>
+              <p class="text-muted leading-relaxed">限中央二級機關申請（每案每年原則上限 2,500 萬元），涵蓋勞工轉職、中小微企業、弱勢保障與公民參與，審查納入「社會參與度」。</p>
+            </div>
+            <div class="space-y-1">
+              <div class="font-bold text-ink">調適補助（2.375 億元）</div>
+              <p class="text-muted leading-relaxed">最貼近抗高溫需求。其中 2026 年 9 月公告的 1 億元「冷卻行動」，開放老人、長照與身障福利機構最高補助至 100%。</p>
+            </div>
+            <div class="space-y-1">
+              <div class="font-bold text-ink">企業與地方減量合編（17.1 億元）</div>
+              <p class="text-muted leading-relaxed">環境部說明地方補助以住商與運輸為先，但預算書將企業與地方合編，尚未事前切分各自額度。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line border-l-4 border-l-alert p-5 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="space-y-1">
+            <h3 class="text-xl font-bold text-ink">截至 2026 年 12 月 26 日，這三項明細尚未公開</h3>
+            <p class="text-base text-muted">因為以下名單尚未對外發布，目前無法從政府公開網站查詢各行政區實際分得的金額：</p>
+          </div>
+          <button type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="missingLawBox" aria-expanded="false">
+            <span class="link-text">看規定原文</span>
+            <span class="law-arrow" aria-hidden="true">▾</span>
+          </button>
+        </div>
+
+        <ol class="grid grid-cols-1 md:grid-cols-3 gap-5 elder-single-col text-sm sm:text-base">
+          <li class="border-t border-line pt-3.5 space-y-1.5">
+            <div class="font-bold text-ink">1. 各縣市住商與運輸減量補助名單</div>
+            <p class="text-muted leading-relaxed">22 縣市於 2026 年 10 月底前已提交第三期計畫草案，尚未公布核定金額。（僅既有常態補助已核定：財力第一級縣市 280 萬元、其他 470 萬元。）</p>
+          </li>
+          <li class="border-t border-line pt-3.5 space-y-1.5">
+            <div class="font-bold text-ink">2. 按季公開的受補助案件清單</div>
+            <p class="text-muted leading-relaxed">補助辦法規定每季公布獲得補助的對象與金額，截至目前網站尚未刊出首批完整名單。</p>
+          </li>
+          <li class="border-t border-line pt-3.5 space-y-1.5">
+            <div class="font-bold text-ink">3. 2 億元公正轉型計畫核定結果</div>
+            <p class="text-muted leading-relaxed">限中央二級機關提案，預計年底前通知核定結果，目前尚未公開核定計畫明細。</p>
+          </li>
+        </ol>
+
+        <div id="missingLawBox" class="hidden pt-4 border-t border-line text-sm sm:text-base text-muted leading-relaxed">
+          <strong class="text-ink">規定出處：</strong>《溫室氣體減量技術及氣候變遷調適補助辦法》（2026 年 7 月 14 日發布，民國 115 年）第 13 條規定，受補助案件除涉個資或機密外，應按季公開受補助對象、補助項目及金額於環境部網站。
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="text-sm font-bold text-muted">延伸閱讀與參考資料（點開查看）</div>
+        <div class="bg-white rounded-xl border border-line divide-y divide-line overflow-hidden">
+          <div>
+            <button type="button" class="accordion-btn w-full px-5 sm:px-6 py-4 hover:bg-paper/70 flex items-center justify-between gap-4 text-left text-base font-bold text-ink transition-colors" data-acc-target="accWhoPaid" aria-expanded="false">
+              <span>首期 49.7 億元主要由哪些行業繳納？為何多數適用優惠費率？</span>
+              <span class="acc-arrow text-sm text-muted shrink-0">展開 ▾</span>
+            </button>
+            <div id="accWhoPaid" class="hidden px-5 sm:px-6 pb-6 pt-3 space-y-5 border-t border-line/60">
+              <div class="space-y-3" id="plainRevenueBars"></div>
+              <div class="text-base text-muted leading-relaxed space-y-2.5">
+                <p>前十大行業合計繳納超過九成。半導體業繳納 22 億元，約占 44.3%；媒體引述政府記者會簡報指出，鋼鐵業約 4 億元（8.0%）、水泥業約 1.3 億元（2.6%）。</p>
+                <p>一般費率為每公噸 300 元；若企業提出 <button type="button" class="term-trigger" data-term="voluntaryPlan">自主減量計畫</button> 並達標，可適用每公噸 50 元或 100 元的 <button type="button" class="term-trigger" data-term="discountRate">優惠費率</button>。首期 461 家工廠中，共有 <strong class="text-ink">402 家</strong>適用折扣價。</p>
+                <p>針對具 <button type="button" class="term-trigger" data-term="leakage">高碳洩漏風險</button> 的行業，前幾期計算排放量時先打兩折（係數 0.2）；媒體引述簡報稱首期有 224 家工廠符合。</p>
+                <p class="text-sm pt-2 border-t border-line">
+                  <strong class="text-ink">法規出處：</strong>《碳費收費辦法》與《自主減量計畫管理辦法》（2026 年 9 月修正）。另於 2026 年 12 月 11 日啟動總量管制排放交易試行平臺，未來正式上路後同一事業不重複負擔碳費與排放交易。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="accordion-btn w-full px-5 sm:px-6 py-4 hover:bg-paper/70 flex items-center justify-between gap-4 text-left text-base font-bold text-ink transition-colors" data-acc-target="accAbroad" aria-expanded="false">
+              <span>國外如何規定碳定價收入留給弱勢社區的比例？</span>
+              <span class="acc-arrow text-sm text-muted shrink-0">展開 ▾</span>
+            </button>
+            <div id="accAbroad" class="hidden px-5 sm:px-6 pb-6 pt-3 space-y-4 border-t border-line/60 text-base">
+              <p class="text-sm text-muted">以下橫條滿格為 100%，依各國法定下限真實比例呈現：</p>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2 font-bold text-ink">
+                  <span>美國華盛頓州（兩項下限合計）</span>
+                  <span class="font-mono">35% ＋ 10%</span>
+                </div>
+                <div class="w-full h-2.5 bg-paperDeep rounded-full overflow-hidden"><div class="h-full bg-ink rounded-full" style="width:45%"></div></div>
+                <p class="text-sm text-muted">規定至少 35% 給負擔較重社區、10% 給原住民族。2026 財年報告顯示負擔較重社區為 32%（未達門檻），原住民族為 13%。</p>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2 font-bold text-ink">
+                  <span>美國紐約州（2026 年 5 月修法調高）</span>
+                  <span class="font-mono">至少 40%</span>
+                </div>
+                <div class="w-full h-2.5 bg-paperDeep rounded-full overflow-hidden"><div class="h-full bg-ink rounded-full" style="width:40%"></div></div>
+                <p class="text-sm text-muted">將乾淨能源與節能投資留給弱勢社區的下限由 35% 調高至 40%（目標 45%）。</p>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap justify-between gap-2 font-bold text-ink">
+                  <span>美國加州</span>
+                  <span class="font-mono">至少 35%</span>
+                </div>
+                <div class="w-full h-2.5 bg-paperDeep rounded-full overflow-hidden"><div class="h-full bg-ink rounded-full" style="width:35%"></div></div>
+                <p class="text-sm text-muted">規定至少 35% 投入高污染與低所得社區，2025 年實際執行約 83%（2026 年 7 月獨立檢核仍指出局部地區偏少）。</p>
+              </div>
+              <div class="space-y-1.5 pt-2 border-t border-line">
+                <div class="flex flex-wrap justify-between gap-2 font-bold text-alert">
+                  <span>臺灣現行制度（對照首期碳費公正轉型專款）</span>
+                  <span class="font-mono">約 4%（無固定下限）</span>
+                </div>
+                <div class="w-full h-2.5 bg-paperDeep rounded-full overflow-hidden"><div class="h-full bg-alert rounded-full" style="width:4%"></div></div>
+                <p class="text-sm text-muted">現行法規未明定必須投入弱勢或高風險區的固定比例。</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button type="button" class="accordion-btn w-full px-5 sm:px-6 py-4 hover:bg-paper/70 flex items-center justify-between gap-4 text-left text-base font-bold text-ink transition-colors" data-acc-target="accSurvey" aria-expanded="false">
+              <span>為什麼一般家庭關注電費與高溫？（2025 年 844 戶調查摘要）</span>
+              <span class="acc-arrow text-sm text-muted shrink-0">展開 ▾</span>
+            </button>
+            <div id="accSurvey" class="hidden px-5 sm:px-6 pb-6 pt-3 space-y-4 border-t border-line/60 text-sm sm:text-base">
+              <p class="text-muted">2025 年針對全臺 <strong class="text-ink">844 戶經濟弱勢家庭</strong>（非原住民）進行的能源公平調查顯示：</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 elder-single-col">
+                <div class="border-t border-line pt-3">
+                  <div class="font-mono text-xl font-bold text-ink">59.83%（每百戶近 60 戶）</div>
+                  <p class="text-muted mt-1">屬於租屋家庭，通常無法自行改善屋頂隔熱或更換節能冷氣。</p>
+                </div>
+                <div class="border-t border-line pt-3">
+                  <div class="font-mono text-xl font-bold text-ink">56.90%（每百戶近 57 戶）</div>
+                  <p class="text-muted mt-1">夏季電費等能源支出超過工作收入的一成。</p>
+                </div>
+                <div class="border-t border-line pt-3">
+                  <div class="font-mono text-xl font-bold text-ink">61.37%（每百戶約 61 戶）</div>
+                  <p class="text-muted mt-1">表示無法接受電價再上漲（一般民眾約為 16%）。</p>
+                </div>
+                <div class="border-t border-line pt-3">
+                  <div class="font-mono text-xl font-bold text-ink">約 23% 與 22%</div>
+                  <p class="text-muted mt-1">面對節能家電補助，仍有約 23 戶不知道資訊、約 22 戶難以負擔自付差額。</p>
+                </div>
+              </div>
+              <p class="text-sm text-muted">資料來源：國發會委託臺大風險中心等團隊 2025 年發布之能源公平調查。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-next" class="tab-panel hidden space-y-8">
+      <div class="space-y-2">
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink leading-snug">明後年的碳費預算，怎麼排優先順序比較合理？</h2>
+        <p class="text-base text-muted leading-relaxed">
+          溫管基金預算每年須經立法院審議，這裡的操作<strong class="text-ink">不會直接改變政府預算</strong>。你可以切換不同的分配原則，觀察 <strong class="text-ink">新北市 29 行政區</strong> 的排序變化；也可以輸入想法，對照現行規定是否可行。
+        </p>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-6">
+        <h3 class="text-xl font-bold text-ink">1. 如果年度經費有限，你認為應該優先考量哪個原則？</h3>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 elder-single-col">
+          <button type="button" data-priority="heat" class="priority-choice-btn text-left p-5 rounded-lg border-2 border-ink bg-paper/80 transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">優先改善高溫與脆弱壓力較高的區</div>
+            <div class="text-sm sm:text-base text-muted">不論人口多寡，先處理高溫日數偏多、居住與社經條件吃緊的區域。</div>
+          </button>
+
+          <button type="button" data-priority="people" class="priority-choice-btn text-left p-5 rounded-lg border border-ink/35 bg-white hover:border-ink transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">優先投入受影響人口較多的區</div>
+            <div class="text-sm sm:text-base text-muted">把資源放在人口較多、同時有高溫與脆弱壓力的區域，讓較多居民受惠。</div>
+          </button>
+
+          <button type="button" data-priority="factory" class="priority-choice-btn text-left p-5 rounded-lg border border-ink/35 bg-white hover:border-ink transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">優先加強大型排放源周邊的區</div>
+            <div class="text-sm sm:text-base text-muted">將資源配置在大型列管排放源所在區，協助鄰近社區因應環境與轉型影響。</div>
+          </button>
+
+          <button type="button" data-priority="balance" class="priority-choice-btn text-left p-5 rounded-lg border border-ink/35 bg-white hover:border-ink transition-colors space-y-1.5">
+            <div class="text-lg font-bold text-ink">兼顧壓力程度與人口規模</div>
+            <div class="text-sm sm:text-base text-muted">同時考量各區平均壓力與總人口數，取兩者的平衡順序。</div>
+          </button>
+        </div>
+
+        <div id="priorityMyDistrictBox" class="border-l-2 border-ink bg-paper/60 px-4 py-3 rounded-r-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm sm:text-base">
+          <div id="priorityMyDistrictText" class="text-ink leading-relaxed"></div>
+          <button type="button" id="jumpBackMyDistrictBtn" class="inline-link-btn self-start sm:self-auto shrink-0 font-bold text-ink underline underline-offset-4 hover:opacity-75">
+            回查我家查看
+          </button>
+        </div>
+
+        <div class="pt-5 border-t border-line space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 elder-single-col">
+            <div class="space-y-2.5">
+              <div class="text-sm sm:text-base font-bold text-ink">依這個原則排序，目前位在前 5 名的行政區：</div>
+              <div id="priorityTop5" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-sm sm:text-base font-bold text-muted">改用這個原則時，排序相對較後的 5 個行政區：</div>
+              <div id="priorityBack5" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+          <p class="text-sm sm:text-base text-muted">
+            不同原則會讓各區排序跟著調整。點選任一區名可以直接查看該區資料。
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-5">
+        <div class="space-y-1.5">
+          <h3 class="text-xl font-bold text-ink">2. 輸入你的建議，看看現行規定怎麼寫</h3>
+          <p class="text-sm sm:text-base text-muted">溫室氣體管理基金有法定用途與補助對象限制。可以點下面常見問題，或直接輸入一句建議來對照規定。</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="wish-sample-btn px-3.5 py-2 rounded-lg border border-ink/35 bg-paper hover:border-ink text-ink text-sm sm:text-base font-medium transition-colors" data-wish="希望碳費直接發夏季電費現金補助給一般家庭">直接發放夏季電費補助</button>
+          <button type="button" class="wish-sample-btn px-3.5 py-2 rounded-lg border border-ink/35 bg-paper hover:border-ink text-ink text-sm sm:text-base font-medium transition-colors" data-wish="補助大工廠做碳盤查和撰寫自主減量計畫">補助大工廠做盤查或減碳計畫</button>
+          <button type="button" class="wish-sample-btn px-3.5 py-2 rounded-lg border border-ink/35 bg-paper hover:border-ink text-ink text-sm sm:text-base font-medium transition-colors" data-wish="拿碳費補貼一般公車加開班次的營運虧損">補貼一般公車加開班次</button>
+          <button type="button" class="wish-sample-btn px-3.5 py-2 rounded-lg border border-ink/35 bg-paper hover:border-ink text-ink text-sm sm:text-base font-medium transition-colors" data-wish="幫弱勢租屋或長輩住宅加裝隔熱和降溫設備">協助弱勢租屋或老屋改善隔熱</button>
+          <button type="button" class="wish-sample-btn px-3.5 py-2 rounded-lg border border-ink/35 bg-paper hover:border-ink text-ink text-sm sm:text-base font-medium transition-colors" data-wish="讓民眾上網投票直接決定明年預算分配">以網路投票直接決定預算分配</button>
+        </div>
+
+        <div class="space-y-3">
+          <label for="citizenWishInput" class="sr-only">輸入你的建議</label>
+          <textarea id="citizenWishInput" rows="3" class="w-full rounded-lg border border-ink/45 bg-paper/40 p-4 text-base text-ink focus:outline-none focus:border-ink" placeholder="例如：希望碳費直接發夏季電費補助給一般家庭"></textarea>
+          <button id="checkWishBtn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-lg bg-ink hover:bg-ink/85 text-paper text-base font-bold transition-colors">對照現行規定</button>
+        </div>
+
+        <div id="wishResultCard" class="hidden rounded-lg border border-line bg-paper/70 p-5 space-y-4">
+          <div class="pb-3 border-b border-line">
+            <span id="wishVerdictBadge" class="text-base sm:text-lg font-bold"></span>
+          </div>
+          <div id="wishPlainBody" class="space-y-3 text-base text-ink leading-relaxed"></div>
+          <div class="pt-1">
+            <button id="toggleWishLawBtn" type="button" class="toggle-law-btn inline-link-btn inline-flex items-center gap-1.5 text-sm font-bold text-ink hover:opacity-75" data-target="wishLawBody" aria-expanded="false">
+              <span class="link-text">看規定原文</span>
+              <span class="law-arrow" aria-hidden="true">▾</span>
+            </button>
+            <div id="wishLawBody" class="hidden mt-3 pt-3 border-t border-line text-sm sm:text-base text-muted leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-5">
+        <div class="space-y-1">
+          <h3 class="text-xl font-bold text-ink">3. 記下你的偏好方向</h3>
+          <p class="text-sm sm:text-base text-muted">不需註冊帳號，也不蒐集姓名、電話或住址。</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <label for="feedbackDistrict" class="text-base font-bold text-ink shrink-0">居住區域（選填）：</label>
+          <select id="feedbackDistrict" class="w-full sm:w-auto px-4 py-3 rounded-lg border border-ink/45 bg-white text-base font-medium text-ink">
+            <option value="不填">不填也可以</option>
+          </select>
+          <button id="submitFeedbackBtn" type="button" class="w-full sm:w-auto px-5 py-3 rounded-lg bg-ink hover:bg-ink/85 text-paper text-base font-bold transition-colors shrink-0">
+            記下我的偏好（本機示意）
+          </button>
+        </div>
+
+        <div id="feedbackDoneBox" class="hidden border-l-2 border-ink pl-4 text-base text-ink leading-relaxed">
+          已記下你的選擇。目前為本機展示版，這筆資料不會傳送到外部伺服器；正式測試階段收集足夠筆數後，將整理為意見摘要供公共討論參考。
+        </div>
+
+        <div class="pt-5 border-t border-line space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm sm:text-base">
+            <span class="font-bold text-ink">本機測試紀錄統計（預設範例＋剛剛送出的選擇）</span>
+            <span id="feedbackTotalCount" class="font-mono font-bold text-ink">共 3 筆</span>
+          </div>
+          <div id="feedbackSummaryBars" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm sm:text-base elder-single-col"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-method" class="tab-panel hidden space-y-8">
+      <div class="space-y-2">
+        <div class="text-sm font-bold text-muted">供評審與研究人員查核</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-ink">計算方式與資料來源</h2>
+        <p class="text-base text-muted leading-relaxed">
+          本頁收錄所有統計公式、等權預設、口徑切換、1,000 次蒙地卡羅權重敏感度模擬、動態命名 K-means 分群及真實資料整併工具。所有指標皆採公開算式透明計算。
+        </p>
+      </div>
+
+      <div id="csvLoaderCard" class="bg-white rounded-xl border border-line border-l-4 border-l-ink p-5 sm:p-8 space-y-5">
+        <div class="space-y-1.5">
+          <h3 class="text-lg sm:text-xl font-bold text-ink">本機匯入 3 份官方 CSV 補齊全部指標並匯出獨立版 HTML</h3>
+          <p class="text-sm sm:text-base text-muted leading-relaxed">
+            本檔案已完整內嵌高溫網格、2025 大廠排放、2020 普查租用與自有率、2026 年 3 月租金、2026Q1 獨居老人、2026Q3 中低收／低收入戶及 2023 綜所稅。一次選取下列 3 份官方原始 CSV，即可在瀏覽器端完成解析、重算全區分數並匯出 100% 獨立運作的 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">index.html</code>（檔案全程僅在本機處理，不上傳任何伺服器）。
+          </p>
+        </div>
+
+        <div id="csvStatusGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm elder-single-col"></div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label class="cursor-pointer inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-ink hover:bg-ink/85 text-paper text-sm sm:text-base font-bold transition-colors">
+            <span>選擇官方 CSV（可一次多選）</span>
+            <input id="csvMultiInput" type="file" accept=".csv,text/csv" multiple class="sr-only" />
+          </label>
+          <button id="exportHtmlBtn" type="button" class="px-4 py-2.5 rounded-lg border-2 border-ink bg-white hover:bg-paperDeep text-ink text-sm sm:text-base font-bold transition-colors">
+            匯出目前資料為獨立 index.html
+          </button>
+          <button id="exportJsonBtn" type="button" class="px-4 py-2.5 rounded-lg border border-ink/45 bg-paper hover:bg-paperDeep text-ink text-sm sm:text-base font-bold transition-colors">
+            匯出 ntpc_29_real_data.json
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg sm:text-xl font-bold text-ink">新北市 29 行政區雙視角公式檢驗（Rᵢ × Sₑ）</h3>
+            <p class="text-sm text-muted">預設採等權（H/P 各 50%、B/D 各 50%）、百分位數 PR 與幾何平均 √(E × V)；可自由切換口徑與權重檢驗排序穩健度。</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="runMcBtn" type="button" class="px-4 py-2 rounded-lg bg-ink hover:bg-ink/85 text-paper text-sm font-bold transition-colors">
+              重跑 1,000 次蒙地卡羅模擬
+            </button>
+            <button id="resetFormulaBtn" type="button" class="px-4 py-2 rounded-lg border border-ink/45 hover:bg-paper text-ink text-sm font-bold">
+              恢復等權預設
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm elder-single-col">
+          <div class="space-y-1.5">
+            <div class="text-ink font-bold">標準化方法</div>
+            <div class="flex rounded-lg border border-ink/35 bg-paper p-1">
+              <button type="button" data-norm="pr" class="norm-btn flex-1 py-1.5 rounded-md font-bold bg-ink text-paper">百分位數 PR</button>
+              <button type="button" data-norm="log" class="norm-btn flex-1 py-1.5 rounded-md font-medium text-muted">對數縮放</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-ink font-bold">雙主軸合成</div>
+            <div class="flex rounded-lg border border-ink/35 bg-paper p-1">
+              <button type="button" data-agg="geo" class="agg-btn flex-1 py-1.5 rounded-md font-bold bg-ink text-paper">幾何平均 √(E×V)</button>
+              <button type="button" data-agg="lin" class="agg-btn flex-1 py-1.5 rounded-md font-medium text-muted">線性平均</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-ink font-bold">散佈圖分類</div>
+            <div class="flex rounded-lg border border-ink/35 bg-paper p-1">
+              <button type="button" data-color="quad" class="color-btn flex-1 py-1.5 rounded-md font-bold bg-ink text-paper">四象限分類</button>
+              <button type="button" data-color="kmeans" class="color-btn flex-1 py-1.5 rounded-md font-medium text-muted">動態 K-means</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm elder-single-col">
+          <div class="space-y-1.5">
+            <div class="text-ink font-bold">高溫暴露 H 口徑</div>
+            <div class="flex rounded-lg border border-ink/35 bg-paper p-1">
+              <button type="button" data-hmetric="h35" class="hmetric-btn flex-1 py-1.5 rounded-md font-bold bg-ink text-paper">≥35°C</button>
+              <button type="button" data-hmetric="h36" class="hmetric-btn flex-1 py-1.5 rounded-md font-medium text-muted">≥36°C</button>
+              <button type="button" data-hmetric="jja" class="hmetric-btn flex-1 py-1.5 rounded-md font-medium text-muted">夏均溫</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-ink font-bold">大廠直接排放 p1 範圍</div>
+            <div class="flex rounded-lg border border-ink/35 bg-paper p-1">
+              <button type="button" data-p1scope="all" class="p1scope-btn flex-1 py-1.5 rounded-md font-bold bg-ink text-paper">含電廠(8區)</button>
+              <button type="button" data-p1scope="mfg" class="p1scope-btn flex-1 py-1.5 rounded-md font-medium text-muted">僅製造(6區)</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-ink font-bold">弱勢戶 d3 算分口徑</div>
+            <div class="flex rounded-lg border border-ink/35 bg-paper p-1">
+              <button type="button" data-d3mode="mid" class="d3mode-btn flex-1 py-1.5 rounded-md font-bold bg-ink text-paper">中低收 1.1.6</button>
+              <button type="button" data-d3mode="low" class="d3mode-btn flex-1 py-1.5 rounded-md font-medium text-muted">低收 1.1.2</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 text-sm elder-single-col">
+          <div class="space-y-1.5">
+            <div class="flex justify-between gap-2">
+              <span class="font-bold text-ink">環境暴露 E（高溫 H ／ 排放用電 P）</span>
+              <span id="wHLabel" class="font-mono font-bold text-ink shrink-0">50% / 50%</span>
+            </div>
+            <input id="wHSlider" type="range" min="20" max="85" step="5" value="50" class="w-full" />
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex justify-between gap-2">
+              <span class="font-bold text-ink">居住社經 V（居住 B ／ 人口社經 D）</span>
+              <span id="wBLabel" class="font-mono font-bold text-ink shrink-0">50% / 50%</span>
+            </div>
+            <input id="wBSlider" type="range" min="20" max="80" step="5" value="50" class="w-full" />
+          </div>
+        </div>
+
+        <div id="mcResultBanner" class="border-l-2 border-ink pl-4 text-sm text-ink leading-relaxed"></div>
+
+        <div class="relative w-full overflow-hidden rounded-lg border border-line bg-paper">
+          <svg id="methodScatterSvg" viewBox="0 0 680 420" class="w-full h-auto block" role="img" aria-label="新北市 29 行政區風險比例指數與影響人口規模四象限散佈圖"></svg>
+          <div id="methodTooltip" class="pointer-events-none hidden absolute z-20 bg-ink text-paper text-sm rounded-lg px-3.5 py-2.5 shadow-md max-w-[260px]"></div>
+        </div>
+
+        <div id="methodSelectedReadout" class="rounded-lg border border-line bg-paper/70 px-4 py-3 text-sm text-ink leading-relaxed"></div>
+        <div id="methodLegend" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted"></div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-line p-5 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-lg sm:text-xl font-bold text-ink">新北市 29 行政區真實計算結果一覽表</h3>
+          <div class="flex flex-wrap gap-2 text-sm">
+            <button type="button" data-mfilter="all" class="mfilter-btn px-3 py-1.5 rounded-lg font-bold bg-ink text-paper">全部 (29)</button>
+            <button type="button" data-mfilter="q1" class="mfilter-btn px-3 py-1.5 rounded-lg border border-ink/35 bg-paper text-ink font-medium">雙高優先</button>
+            <button type="button" data-mfilter="q2" class="mfilter-btn px-3 py-1.5 rounded-lg border border-ink/35 bg-paper text-ink font-medium">保底輔導</button>
+            <button type="button" data-mfilter="hasPlant" class="mfilter-btn px-3 py-1.5 rounded-lg border border-ink/35 bg-paper text-ink font-medium">有列管大廠</button>
+          </div>
+        </div>
+
+        <p class="sm:hidden text-xs text-muted">提示：表格可左右滑動查看全部欄位。</p>
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table class="w-full text-left text-sm border-collapse min-w-[660px]">
+            <thead>
+              <tr class="border-b border-ink/30 text-muted text-sm">
+                <th class="py-3 px-2 font-bold">行政區</th>
+                <th class="py-3 px-2 font-bold text-right">風險比例 Rᵢ</th>
+                <th class="py-3 px-2 font-bold text-right">影響人口規模 Sₑ（人當量）</th>
+                <th class="py-3 px-2 font-bold">四象限 ／ 動態分群</th>
+                <th class="py-3 px-2 font-bold text-center">有效算分項</th>
+                <th class="py-3 px-2 font-bold text-right">敏感度前 25% 機率</th>
+              </tr>
+            </thead>
+            <tbody id="methodTableBody" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 elder-single-col">
+        <div class="bg-white rounded-xl border border-line p-5 sm:p-6 space-y-3 text-sm sm:text-base text-muted leading-relaxed">
+          <h3 class="text-lg font-bold text-ink">透明算式、異常處置與口徑設計</h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li><strong class="text-ink">等權與幾何平均</strong>：預設 E = 0.5·H + 0.5·P、V = 0.5·B + 0.5·D、Rᵢ = √(E × V)，反映暴露與脆弱交互作用；Sₑ = (Rᵢ ÷ 100) × 設籍人口（壓力加權人當量，與總人口高度相關，非實名脆弱人數）。</li>
+            <li><strong class="text-ink">標準化與零膨脹</strong>：正向指標採 PR⁺ = [(rank_asc − 0.5) ÷ N_valid] × 100；綜所稅 P25 採反向 PR⁻ = 100 − PR⁺。大廠直接排放（p1）無列管廠者記 0 分，有廠之 M 區映射到 (0, 100]。</li>
+            <li><strong class="text-ink">避免電力重複計算</strong>：臺電 2025 年鄉鎮售電檔實測含特高壓電力，與 GHG_P_01 外購電力間接排放高度重疊，故 p1 採直接排放 tot1_value、p2 單取「1表燈非營業用」並除以同期表燈年均用戶數。</li>
+            <li><strong class="text-ink">租金純展示不跨年相除</strong>：11503 表一「整戶(層) × 30 年以上」僅涵蓋 22 區（貢寮整區 52 筆細分未達門檻、6 區未滿 40 筆），且原始月租與所得正相關 0.77，故改為背景展示、不納入 B 構面算分。</li>
+            <li><strong class="text-ink">官方檔案異常避開</strong>：獨居老人 2.4.2 於 115Q2 出現中和與永和疑對調及男女數劇跳，本頁鎖定 115Q1；低收入戶 1.1.2 於 115Q1 出現三重與中和 65 歲以上人數暴增，本頁與 1.1.6 均鎖定 115Q3 並排不相加。</li>
+          </ul>
+        </div>
+
+        <div class="bg-white rounded-xl border border-line p-5 sm:p-6 space-y-3 text-sm sm:text-base text-muted leading-relaxed">
+          <h3 class="text-lg font-bold text-ink">對應政府公開資料集與基期清單</h3>
+          <ul class="list-disc pl-5 space-y-2">
+            <li><strong class="text-ink">高溫暴露 H</strong>：2020 至 2024 年 0.01 度網格化日最高溫彙整（套疊國土測繪中心 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">TOWN_MOI_1140318</code>，新北 29 區共 1,846 格、零缺值；主採 ≥35°C 5 年均日數，公開發布原始檔前須確認原始平臺授權）。</li>
+            <li><strong class="text-ink">排放與用電 P</strong>：環境部 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">GHG_P_01</code>（2025 年新北 10 廠、8 區，區分發電廠 2 座與製造業 8 座）；臺電 2025 年鄉鎮市用電統計 CSV（篩選郵遞區號 207–253 排除馬祖，單取 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">1表燈非營業用</code>）。</li>
+            <li><strong class="text-ink">居住條件 B</strong>：內政部不動產資訊平臺 2026 年第 3 季（<code class="bg-paper px-1.5 py-0.5 rounded text-ink">115Q3</code>）房屋稅籍屋齡 CSV；主計總處 2020 年人口及住宅普查表 34（租用率與狹義自有率）；內政部 2026 年 3 月（<code class="bg-paper px-1.5 py-0.5 rounded text-ink">11503</code>）表一租金四分位數（純展示）。</li>
+            <li><strong class="text-ink">人口社經 D</strong>：內政部戶政司 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">77132</code>（<code class="bg-paper px-1.5 py-0.5 rounded text-ink">11511</code> 村里單歲人口，新北 4,031,966 人）；衛福部 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">2.4.2</code> 獨居老人（<code class="bg-paper px-1.5 py-0.5 rounded text-ink">115Q1</code>，9,931 人）、<code class="bg-paper px-1.5 py-0.5 rounded text-ink">1.1.6</code> 中低收入戶（<code class="bg-paper px-1.5 py-0.5 rounded text-ink">115Q3</code>，18,840 人）與 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">1.1.2</code> 低收入戶（<code class="bg-paper px-1.5 py-0.5 rounded text-ink">115Q3</code>，29,198 人）；財政部 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">103066</code>（2023 年度綜稅 P25，排除「新北市其他」31 戶）。</li>
+            <li><strong class="text-ink">未納入 29 區公式之資料</strong>：衛福部國健署 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">157637</code> 熱傷害監測（截至 2026/10/26，僅縣市層級且未涵蓋全臺院所，新北 2024／2025／2026 分別為 173／149／158 人次）；國科會 <code class="bg-paper px-1.5 py-0.5 rounded text-ink">102112</code> 科學園區用電負載量（單位萬 kW，無園區位於新北）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-line bg-paper mt-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-5 text-sm text-muted">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <p class="leading-relaxed">
+          <strong class="text-ink">碳開來看｜Open the Carbon Fee（新北示範版）</strong>— 整理政府公開資料，供一般民眾了解碳費去向與各區高溫居住壓力。資料更新基準日：2026 年 12 月 26 日。
+        </p>
+        <button type="button" data-jump-tab="method" class="inline-link-btn self-start sm:self-auto shrink-0 font-bold text-ink underline underline-offset-4 hover:opacity-75">
+          計算方式與資料來源
+        </button>
+      </div>
+      <div class="pt-5 border-t border-line space-y-1.5 text-xs sm:text-sm leading-relaxed">
+        <p class="text-ink font-medium">
+          參賽與權利宣告：本作品為［請填入比賽名稱，例如：教育部 2027 年（民國 116 年度）氣候變遷創意實作競賽］參賽作品。
+        </p>
+        <p>
+          網站介面設計、文字整理與原創程式碼由［請填入隊伍名稱或創作者；若初賽採匿名審查請先留白］製作，並保留相關著作權利（未經授權不得作為商業使用或冒名轉載）；引用之政府統計、法規條文與開放資料，其著作權與資料權利均歸各原發布機關所有。
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="termModal" class="hidden fixed inset-0 z-50 bg-ink/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="termModalTitle">
+    <div class="bg-white rounded-xl border border-line max-w-lg w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-sm font-bold text-muted">名詞白話解釋</span>
+          <h3 id="termModalTitle" class="text-xl sm:text-2xl font-bold text-ink mt-0.5"></h3>
+        </div>
+        <button id="closeTermModalBtn" type="button" class="px-4 py-2 rounded-lg border border-ink/40 bg-paper hover:bg-paperDeep text-ink text-sm font-bold shrink-0" aria-label="關閉名詞解釋">關閉</button>
+      </div>
+      <p id="termModalPlain" class="text-base text-ink leading-relaxed"></p>
+      <div class="pt-3 border-t border-line text-sm text-muted leading-relaxed">
+        <strong class="text-ink">法規／官方出處：</strong>
+        <span id="termModalOfficial"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200 bg-ink text-paper text-base font-medium px-5 py-3 rounded-lg shadow-md text-center max-w-[92vw]"></div>
+
+  <script id="embeddedDistrictData" type="application/json">
+  {
+    "loadedSources": {
+      "pop65": false,
+      "houseAge": false,
+      "taipower": false
+    },
+    "sourcePeriods": {
+      "pop65": "待匯入 opendata11511M030.csv",
+      "houseAge": "待匯入 115Q3 房屋稅籍 CSV",
+      "taipower": "待匯入 dist_kwh_114.csv"
+    },
+    "districts": [
+      {"id":"banqiao","name":"板橋區","pop":546873,"households":null,"pop65":null,"h35":24.16,"h36":7.19,"jja":33.64,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":209759,"t34Own":161582,"t34Kin":10780,"t34Rent":28837,"rentAllN":16723,"rentAllP50":13000,"rentO30N":5614,"rentO30P25":12500,"rentO30P50":16000,"rentO30P75":20200,"elaQ1":990,"midLowP":1199,"midLowHh":543,"lowP":1862,"lowHh":1208,"incP25":266,"incMed":556,"incP75":1126,"incMean":931},
+      {"id":"sanchong","name":"三重區","pop":382340,"households":null,"pop65":null,"h35":21.74,"h36":6.19,"jja":33.54,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":150597,"t34Own":109991,"t34Kin":8145,"t34Rent":26953,"rentAllN":15384,"rentAllP50":13000,"rentO30N":4007,"rentO30P25":12000,"rentO30P50":15000,"rentO30P75":20000,"elaQ1":755,"midLowP":2907,"midLowHh":1387,"lowP":3168,"lowHh":2046,"incP25":242,"incMed":489,"incP75":970,"incMean":799},
+      {"id":"zhonghe","name":"中和區","pop":401542,"households":null,"pop65":null,"h35":24.41,"h36":7.98,"jja":33.62,"powerPlants":[],"mfgPlants":[{"name":"德州儀器工業股份有限公司","sic":"半導體封裝及測試業","tot1":261.96,"tot2":36259.83}],"tot1Power":0,"tot1Mfg":261.96,"tot2":36259.83,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":167147,"t34Own":124469,"t34Kin":9827,"t34Rent":26897,"rentAllN":13504,"rentAllP50":13600,"rentO30N":4502,"rentO30P25":13000,"rentO30P50":17000,"rentO30P75":21500,"elaQ1":990,"midLowP":1668,"midLowHh":818,"lowP":2414,"lowHh":1471,"incP25":258,"incMed":537,"incP75":1076,"incMean":876},
+      {"id":"yonghe","name":"永和區","pop":209415,"households":null,"pop65":null,"h35":27.90,"h36":9.47,"jja":33.76,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":88021,"t34Own":67865,"t34Kin":5231,"t34Rent":11124,"rentAllN":7741,"rentAllP50":12000,"rentO30N":2086,"rentO30P25":15000,"rentO30P50":19000,"rentO30P75":24000,"elaQ1":583,"midLowP":705,"midLowHh":363,"lowP":1289,"lowHh":830,"incP25":277,"incMed":597,"incP75":1225,"incMean":1010},
+      {"id":"xinzhuang","name":"新莊區","pop":419512,"households":null,"pop65":null,"h35":16.97,"h36":4.40,"jja":33.24,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":149162,"t34Own":117045,"t34Kin":7879,"t34Rent":19529,"rentAllN":11145,"rentAllP50":14000,"rentO30N":3950,"rentO30P25":12200,"rentO30P50":16000,"rentO30P75":20000,"elaQ1":556,"midLowP":1476,"midLowHh":622,"lowP":2418,"lowHh":1294,"incP25":252,"incMed":510,"incP75":1021,"incMean":840},
+      {"id":"xindian","name":"新店區","pop":305103,"households":null,"pop65":null,"h35":9.65,"h36":3.01,"jja":32.12,"powerPlants":[],"mfgPlants":[{"name":"台灣通用器材股份有限公司","sic":"分離式元件製造業","tot1":3701.04,"tot2":42074.21}],"tot1Power":0,"tot1Mfg":3701.04,"tot2":42074.21,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":119446,"t34Own":96546,"t34Kin":6491,"t34Rent":12222,"rentAllN":7281,"rentAllP50":15000,"rentO30N":2301,"rentO30P25":14000,"rentO30P50":18000,"rentO30P75":22800,"elaQ1":849,"midLowP":1062,"midLowHh":453,"lowP":1941,"lowHh":1303,"incP25":266,"incMed":565,"incP75":1177,"incMean":1019},
+      {"id":"shulin","name":"樹林區","pop":175932,"households":null,"pop65":null,"h35":25.72,"h36":7.90,"jja":33.62,"powerPlants":[],"mfgPlants":[{"name":"南亞塑膠工業股份有限公司樹林廠","sic":"化學原材料製造業","tot1":51102.57,"tot2":38646.32},{"name":"南亞電路板股份有限公司樹林一廠","sic":"印刷電路板製造業","tot1":1765.05,"tot2":75378.75}],"tot1Power":0,"tot1Mfg":52867.62,"tot2":114025.07,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":61711,"t34Own":49312,"t34Kin":3346,"t34Rent":7507,"rentAllN":3984,"rentAllP50":14000,"rentO30N":1671,"rentO30P25":11000,"rentO30P50":15000,"rentO30P75":18000,"elaQ1":312,"midLowP":762,"midLowHh":298,"lowP":798,"lowHh":462,"incP25":235,"incMed":469,"incP75":924,"incMean":771},
+      {"id":"yingge","name":"鶯歌區","pop":89423,"households":null,"pop65":null,"h35":20.82,"h36":6.10,"jja":33.43,"powerPlants":[],"mfgPlants":[{"name":"三洋窯業股份有限公司","sic":"非金屬礦物製品製造業","tot1":22629.46,"tot2":7344.91}],"tot1Power":0,"tot1Mfg":22629.46,"tot2":7344.91,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":30083,"t34Own":22750,"t34Kin":2120,"t34Rent":3966,"rentAllN":2363,"rentAllP50":14000,"rentO30N":675,"rentO30P25":10000,"rentO30P50":13000,"rentO30P75":16000,"elaQ1":122,"midLowP":437,"midLowHh":168,"lowP":1120,"lowHh":544,"incP25":230,"incMed":451,"incP75":845,"incMean":689},
+      {"id":"sanxia","name":"三峽區","pop":114913,"households":null,"pop65":null,"h35":5.58,"h36":1.48,"jja":31.03,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":41518,"t34Own":29176,"t34Kin":2987,"t34Rent":7775,"rentAllN":5125,"rentAllP50":10000,"rentO30N":896,"rentO30P25":11000,"rentO30P50":14000,"rentO30P75":16200,"elaQ1":280,"midLowP":871,"midLowHh":365,"lowP":1292,"lowHh":669,"incP25":233,"incMed":487,"incP75":966,"incMean":793},
+      {"id":"tamsui","name":"淡水區","pop":210398,"households":null,"pop65":null,"h35":1.68,"h36":0.18,"jja":31.24,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":79909,"t34Own":59048,"t34Kin":4303,"t34Rent":12991,"rentAllN":17429,"rentAllP50":8500,"rentO30N":1294,"rentO30P25":10000,"rentO30P50":13500,"rentO30P75":16000,"elaQ1":1125,"midLowP":1094,"midLowHh":504,"lowP":2120,"lowHh":1196,"incP25":245,"incMed":529,"incP75":1069,"incMean":863},
+      {"id":"xizhi","name":"汐止區","pop":212090,"households":null,"pop65":null,"h35":6.91,"h36":1.95,"jja":31.83,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":87428,"t34Own":68375,"t34Kin":3831,"t34Rent":12558,"rentAllN":6272,"rentAllP50":15000,"rentO30N":1502,"rentO30P25":14000,"rentO30P50":17000,"rentO30P75":21500,"elaQ1":650,"midLowP":1006,"midLowHh":452,"lowP":1490,"lowHh":888,"incP25":260,"incMed":534,"incP75":1074,"incMean":890},
+      {"id":"ruifang","name":"瑞芳區","pop":34998,"households":null,"pop65":null,"h35":1.62,"h36":0.26,"jja":31.09,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":13188,"t34Own":10618,"t34Kin":1153,"t34Rent":730,"rentAllN":384,"rentAllP50":8000,"rentO30N":172,"rentO30P25":7000,"rentO30P50":9000,"rentO30P75":12000,"elaQ1":244,"midLowP":251,"midLowHh":129,"lowP":830,"lowHh":517,"incP25":201,"incMed":397,"incP75":711,"incMean":563},
+      {"id":"tucheng","name":"土城區","pop":242776,"households":null,"pop65":null,"h35":23.10,"h36":7.12,"jja":33.51,"powerPlants":[],"mfgPlants":[{"name":"燿華電子股份有限公司土城二廠","sic":"印刷電路板製造業","tot1":8793.19,"tot2":39398.44}],"tot1Power":0,"tot1Mfg":8793.19,"tot2":39398.44,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":83081,"t34Own":62457,"t34Kin":3461,"t34Rent":14163,"rentAllN":6181,"rentAllP50":15000,"rentO30N":2553,"rentO30P25":13000,"rentO30P50":17000,"rentO30P75":21000,"elaQ1":432,"midLowP":1340,"midLowHh":530,"lowP":1903,"lowHh":1024,"incP25":243,"incMed":487,"incP75":955,"incMean":771},
+      {"id":"luzhou","name":"蘆洲區","pop":194877,"households":null,"pop65":null,"h35":20.45,"h36":5.58,"jja":33.40,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":72422,"t34Own":55121,"t34Kin":3967,"t34Rent":10898,"rentAllN":5783,"rentAllP50":15000,"rentO30N":1904,"rentO30P25":14000,"rentO30P50":18000,"rentO30P75":23000,"elaQ1":228,"midLowP":1417,"midLowHh":587,"lowP":1801,"lowHh":976,"incP25":240,"incMed":477,"incP75":931,"incMean":769},
+      {"id":"wugu","name":"五股區","pop":95174,"households":null,"pop65":null,"h35":8.54,"h36":1.86,"jja":32.40,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":34996,"t34Own":26743,"t34Kin":2242,"t34Rent":4974,"rentAllN":3192,"rentAllP50":16000,"rentO30N":805,"rentO30P25":11000,"rentO30P50":15000,"rentO30P75":18000,"elaQ1":157,"midLowP":891,"midLowHh":341,"lowP":955,"lowHh":490,"incP25":228,"incMed":457,"incP75":856,"incMean":698},
+      {"id":"taishan","name":"泰山區","pop":78369,"households":null,"pop65":null,"h35":9.39,"h36":2.05,"jja":32.61,"powerPlants":[],"mfgPlants":[{"name":"南亞科技股份有限公司三廠","sic":"積體電路製造業","tot1":51088.07,"tot2":366181.09},{"name":"南亞塑膠工業股份有限公司林口二廠","sic":"塑膠原料製造業","tot1":19495.01,"tot2":37196.90}],"tot1Power":0,"tot1Mfg":70583.08,"tot2":403377.99,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":29767,"t34Own":22111,"t34Kin":1479,"t34Rent":3471,"rentAllN":2476,"rentAllP50":12000,"rentO30N":655,"rentO30P25":12000,"rentO30P50":15000,"rentO30P75":18500,"elaQ1":122,"midLowP":321,"midLowHh":127,"lowP":465,"lowHh":258,"incP25":252,"incMed":515,"incP75":1027,"incMean":807},
+      {"id":"linkou","name":"林口區","pop":139655,"households":null,"pop65":null,"h35":4.13,"h36":1.04,"jja":32.02,"powerPlants":[{"name":"台灣電力股份有限公司林口發電廠","sic":"電力供應業","tot1":13349344.64,"tot2":1787.19}],"mfgPlants":[],"tot1Power":13349344.64,"tot1Mfg":0,"tot2":1787.19,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":48838,"t34Own":34105,"t34Kin":2649,"t34Rent":10485,"rentAllN":2114,"rentAllP50":16000,"rentO30N":321,"rentO30P25":12000,"rentO30P50":16000,"rentO30P75":21000,"elaQ1":194,"midLowP":488,"midLowHh":187,"lowP":739,"lowHh":351,"incP25":314,"incMed":698,"incP75":1528,"incMean":1236},
+      {"id":"shenkeng","name":"深坑區","pop":23478,"households":null,"pop65":null,"h35":7.06,"h36":1.59,"jja":32.05,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":11338,"t34Own":8617,"t34Kin":696,"t34Rent":1618,"rentAllN":572,"rentAllP50":12000,"rentO30N":203,"rentO30P25":12000,"rentO30P50":15000,"rentO30P75":18000,"elaQ1":100,"midLowP":93,"midLowHh":38,"lowP":189,"lowHh":120,"incP25":237,"incMed":463,"incP75":875,"incMean":752},
+      {"id":"shiding","name":"石碇區","pop":6825,"households":null,"pop65":null,"h35":1.60,"h36":0.26,"jja":31.00,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":1890,"t34Own":1443,"t34Kin":114,"t34Rent":73,"rentAllN":null,"rentAllP50":null,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":79,"midLowP":40,"midLowHh":22,"lowP":127,"lowHh":83,"incP25":211,"incMed":387,"incP75":731,"incMean":603},
+      {"id":"pinglin","name":"坪林區","pop":6038,"households":null,"pop65":null,"h35":0.23,"h36":0.02,"jja":29.73,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":1162,"t34Own":947,"t34Kin":61,"t34Rent":41,"rentAllN":null,"rentAllP50":null,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":60,"midLowP":15,"midLowHh":6,"lowP":34,"lowHh":28,"incP25":220,"incMed":412,"incP75":709,"incMean":631},
+      {"id":"sanzhi","name":"三芝區","pop":21955,"households":null,"pop65":null,"h35":0.16,"h36":0.00,"jja":30.17,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":8790,"t34Own":6735,"t34Kin":435,"t34Rent":1335,"rentAllN":768,"rentAllP50":7500,"rentO30N":128,"rentO30P25":7500,"rentO30P50":9200,"rentO30P75":11000,"elaQ1":171,"midLowP":135,"midLowHh":63,"lowP":434,"lowHh":239,"incP25":188,"incMed":369,"incP75":693,"incMean":560},
+      {"id":"shimen","name":"石門區","pop":9828,"households":null,"pop65":null,"h35":0.13,"h36":0.00,"jja":30.76,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":2068,"t34Own":1461,"t34Kin":453,"t34Rent":26,"rentAllN":null,"rentAllP50":null,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":69,"midLowP":56,"midLowHh":17,"lowP":83,"lowHh":53,"incP25":194,"incMed":372,"incP75":695,"incMean":569},
+      {"id":"bali","name":"八里區","pop":43576,"households":null,"pop65":null,"h35":5.15,"h36":1.07,"jja":32.18,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":14060,"t34Own":10852,"t34Kin":769,"t34Rent":1768,"rentAllN":1430,"rentAllP50":15000,"rentO30N":466,"rentO30P25":12000,"rentO30P50":14000,"rentO30P75":16000,"elaQ1":101,"midLowP":290,"midLowHh":119,"lowP":493,"lowHh":286,"incP25":221,"incMed":440,"incP75":823,"incMean":683},
+      {"id":"pingxi","name":"平溪區","pop":3845,"households":null,"pop65":null,"h35":0.93,"h36":0.07,"jja":30.62,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":1214,"t34Own":938,"t34Kin":111,"t34Rent":64,"rentAllN":null,"rentAllP50":null,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":115,"midLowP":37,"midLowHh":19,"lowP":100,"lowHh":67,"incP25":208,"incMed":384,"incP75":658,"incMean":584},
+      {"id":"shuangxi","name":"雙溪區","pop":7323,"households":null,"pop65":null,"h35":0.78,"h36":0.07,"jja":30.40,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":1990,"t34Own":1618,"t34Kin":146,"t34Rent":99,"rentAllN":null,"rentAllP50":null,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":189,"midLowP":32,"midLowHh":16,"lowP":137,"lowHh":89,"incP25":212,"incMed":413,"incP75":748,"incMean":610},
+      {"id":"gongliao","name":"貢寮區","pop":10195,"households":null,"pop65":null,"h35":0.76,"h36":0.02,"jja":31.14,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":2881,"t34Own":2292,"t34Kin":339,"t34Rent":168,"rentAllN":52,"rentAllP50":5000,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":175,"midLowP":59,"midLowHh":27,"lowP":155,"lowHh":100,"incP25":205,"incMed":392,"incP75":709,"incMean":587},
+      {"id":"jinshan","name":"金山區","pop":19481,"households":null,"pop65":null,"h35":0.37,"h36":0.00,"jja":30.45,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":5631,"t34Own":4495,"t34Kin":569,"t34Rent":223,"rentAllN":185,"rentAllP50":9000,"rentO30N":95,"rentO30P25":7000,"rentO30P50":9000,"rentO30P75":11000,"elaQ1":91,"midLowP":73,"midLowHh":40,"lowP":186,"lowHh":135,"incP25":202,"incMed":395,"incP75":720,"incMean":595},
+      {"id":"wanli","name":"萬里區","pop":19899,"households":null,"pop65":null,"h35":1.47,"h36":0.20,"jja":30.76,"powerPlants":[{"name":"台灣電力股份有限公司第二核能發電廠","sic":"電力供應業","tot1":14783.20,"tot2":5591.18}],"mfgPlants":[],"tot1Power":14783.20,"tot1Mfg":0,"tot2":5591.18,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":5446,"t34Own":3951,"t34Kin":535,"t34Rent":568,"rentAllN":261,"rentAllP50":7000,"rentO30N":130,"rentO30P25":5000,"rentO30P50":6000,"rentO30P75":8000,"elaQ1":174,"midLowP":71,"midLowHh":35,"lowP":414,"lowHh":331,"incP25":211,"incMed":392,"incP75":699,"incMean":574},
+      {"id":"wulai","name":"烏來區","pop":6133,"households":null,"pop65":null,"h35":0.23,"h36":0.05,"jja":28.27,"powerPlants":[],"mfgPlants":[],"tot1Power":0,"tot1Mfg":0,"tot2":0,"p2":null,"tpKwh":null,"tpUsersAvg":null,"b1":null,"avgHouseAge":null,"taxHouseUnits":null,"t34Tot":1055,"t34Own":755,"t34Kin":103,"t34Rent":94,"rentAllN":null,"rentAllP50":null,"rentO30N":null,"rentO30P25":null,"rentO30P50":null,"rentO30P75":null,"elaQ1":18,"midLowP":44,"midLowHh":19,"lowP":241,"lowHh":100,"incP25":233,"incMed":451,"incP75":826,"incMean":662}
+    ]
+  }
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const INITIAL_HTML_TEMPLATE = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const EMBEDDED_STORE = JSON.parse(document.getElementById('embeddedDistrictData').textContent);
+
+      const NTPC_ZIPS = new Set([
+        '207','208','220','221','222','223','224','226','227','228','231','232','233','234','235','236',
+        '237','238','239','241','242','243','244','247','248','249','251','252','253'
+      ]);
+
+      const TERM_GLOSSARY = {
+        carbonFee: {
+          title: '碳費',
+          plain: '政府向每年排碳達 2.5 萬公噸以上的大工廠收取的費用，目的是促使高排放產業減少碳排。目前只向電力、燃氣與製造業大廠徵收，一般家庭和街邊小店不用繳納。',
+          official: '依《氣候變遷因應法》第 28 條及《碳費收費辦法》徵收。2026 年 6 月 1 日完成首期申報繳費，計 240 家企業、461 家工廠，實收 49.7 億元。'
+        },
+        ghgFund: {
+          title: '溫室氣體管理基金',
+          plain: '政府專門存放碳費與相關減碳收入的帳戶，只能用於溫室氣體減量、氣候調適與相關配套，不能隨意挪作其他一般財政支出。',
+          official: '依《氣候變遷因應法》第 32、33 條設置之特別收入基金，並依 2026 年 9 月 14 日修正（民國 115 年）之《溫室氣體管理基金收支保管及運用辦法》第 4 條列明 14 款法定用途。'
+        },
+        justTransition: {
+          title: '公正轉型',
+          plain: '在推動減碳的過程中，避免轉型成本集中在少數族群或弱勢家庭身上，提供勞工轉職、受衝擊社區與經濟弱勢相應的協助。',
+          official: '《氣候變遷因應法》第 46 條及溫管基金第 4 條第 12 款。2026 年度編列 2 億元由國發會依 2026 年 8 月 10 日作業要點統合中央各部會推動，審查納入「社會參與度」。'
+        },
+        voluntaryPlan: {
+          title: '自主減量計畫',
+          plain: '企業向政府提出的具體減碳計畫，明定未來幾年要達成的減量目標，通過審核後才能用優惠費率繳費；若未達標須補繳差額。',
+          official: '《氣候變遷因應法》第 29 條及《自主減量計畫管理辦法》（2026 年 9 月修正）。依《補助辦法》第 4 條，屬於事業法定義務，不予無償補助。'
+        },
+        discountRate: {
+          title: '優惠費率',
+          plain: '大工廠提出減碳承諾並通過審核後適用的折扣費率。一般費率為每公噸 300 元；依行業整體減量目標適用 50 元，依技術標竿適用 100 元。',
+          official: '首期 461 家納管工廠中，共有 402 家適用每公噸 50 元或 100 元之優惠費率。'
+        },
+        leakage: {
+          title: '高碳洩漏風險',
+          plain: '為避免特定外銷或高耗能產業因國內收費直接外移至未收費國家，政府在前期提供排放量折減，只計算兩成排碳量，後續分期逐步調高至四成與六成。',
+          official: '須同時核定自主減量計畫始得適用初期排放量調整係數 0.2（後續期別為 0.4、0.6）。媒體引述環境部記者會簡報指首期有 224 家工廠符合。'
+        }
+      };
+
+      const LEDGER_DATA = {
+        revenue: [
+          { label: '其他納管製造業與電力燃氣業', amount: 22.4, pct: 45.1, barClass: 'bg-ink/70' },
+          { label: '半導體業（每 100 元約占 44 元）', amount: 22.0, pct: 44.3, barClass: 'bg-ink' },
+          { label: '鋼鐵業（媒體引述簡報）', amount: 4.0, pct: 8.0, barClass: 'bg-ink/50' },
+          { label: '水泥業（媒體引述簡報）', amount: 1.3, pct: 2.6, barClass: 'bg-ink/35' }
+        ],
+        per100Budget: [
+          {
+            yuan: 42,
+            amount: '17.1 億元',
+            plainTitle: '補助企業與地方政府執行減碳',
+            plainDesc: '預算書目前將企業與地方合列在同一科目，尚未事前切分各自額度。',
+            barClass: 'bg-ink'
+          },
+          {
+            yuan: 33,
+            amount: '約 13.19 億元',
+            plainTitle: '其他減碳調適業務、查核、平臺與行政支出',
+            plainDesc: '包含排放源檢查、資訊平臺維運、教育宣導與基金日常運作（精確餘額 13.185 億元）。',
+            barClass: 'bg-ink/70'
+          },
+          {
+            yuan: 12,
+            amount: '5 億元',
+            plainTitle: '淨零轉型貸款信用保證與 1% 利息補貼',
+            plainDesc: '協助企業向銀行貸款購置減碳設備時降低門檻與利息負擔。',
+            barClass: 'bg-ink/60'
+          },
+          {
+            yuan: 6,
+            amount: '2.375 億元',
+            plainTitle: '高溫與災害等氣候調適補助',
+            plainDesc: '用於調適研究與推動事項，包含 1 億元冷卻行動示範計畫。',
+            barClass: 'bg-ink/50'
+          },
+          {
+            yuan: 5,
+            amount: '2 億元',
+            plainTitle: '公正轉型專款',
+            plainDesc: '若對照首期實收 49.7 億元，每收 100 元碳費約編列 4 元（4.02%）。',
+            barClass: 'bg-alert'
+          },
+          {
+            yuan: 2,
+            amount: '0.9 億元',
+            plainTitle: '獎勵企業研發前瞻減碳技術',
+            plainDesc: '鼓勵投入臺灣尚未普及的減量技術開發。',
+            barClass: 'bg-ink/40'
+          }
+        ]
+      };
+
+      const state = {
+        activeTab: 'intro',
+        elderMode: false,
+        selectedId: 'banqiao',
+        citizenView: 'intensity',
+        showAll29: false,
+        priorityChoice: 'heat',
+        lastWishCheck: null,
+        normMode: 'pr',
+        aggMode: 'geo',
+        colorMode: 'quad',
+        heatMetric: 'h35',
+        p1Scope: 'all',
+        d3Mode: 'mid',
+        weightH: 0.50,
+        weightB: 0.50,
+        methodFilter: 'all',
+        computed: [],
+        medianR: 50,
+        medianSeq: 0,
+        kmeansMap: new Map(),
+        mcMap: new Map(),
+        feedbackCounts: {
+          heat: 1,
+          people: 1,
+          factory: 1,
+          balance: 0
+        }
+      };
+
+      function fmtInt(n) {
+        if (n === null || n === undefined || Number.isNaN(n)) return '--';
+        return Math.round(n).toLocaleString('zh-TW');
+      }
+
+      function fmtDec(n, digits) {
+        if (n === null || n === undefined || Number.isNaN(n)) return '--';
+        return Number(n).toLocaleString('zh-TW', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+      }
+
+      function showToast(text) {
+        const box = document.getElementById('toastBox');
+        box.textContent = text;
+        box.classList.remove('opacity-0', 'translate-y-2');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => {
+          box.classList.add('opacity-0', 'translate-y-2');
+        }, 2800);
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (i + 1 < line.length && line[i + 1] === '"') {
+                cur += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              out.push(cur);
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        out.push(cur);
+        return out;
+      }
+
+      function parseCsvText(text) {
+        const cleaned = text.replace(/^\uFEFF/, '');
+        const rawLines = cleaned.split(/\r?\n/);
+        const rows = [];
+        for (let i = 0; i < rawLines.length; i++) {
+          const ln = rawLines[i];
+          if (!ln || !ln.trim()) continue;
+          rows.push(parseCsvLine(ln));
+        }
+        if (rows.length < 2) return { headers: [], rows: [] };
+        const headers = rows[0].map((h) => h.replace(/\uFEFF/g, '').trim());
+        return { headers, rows: rows.slice(1) };
+      }
+
+      function toNum(v) {
+        if (v === null || v === undefined) return null;
+        const s = String(v).replace(/,/g, '').trim();
+        if (!s || s === '*' || s === '**' || s === '-' || s === 'NaN') return null;
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function applyOfficialCsv(filename, text) {
+        const parsed = parseCsvText(text);
+        if (!parsed.headers.length) return { ok: false, msg: filename + '：無法解析標題列' };
+
+        const h = parsed.headers;
+        const byName = new Map(EMBEDDED_STORE.districts.map((d) => [d.name, d]));
+
+        if (h.includes('統計年月') && h.includes('區域別') && h.includes('人口數')) {
+          const idxYm = h.indexOf('統計年月');
+          const idxArea = h.indexOf('區域別');
+          const idxHh = h.indexOf('戶數');
+          const idxPop = h.indexOf('人口數');
+          const age65Idx = [];
+          h.forEach((col, ci) => {
+            const m = col.match(/^(\d+)歲/);
+            if (m && Number(m[1]) >= 65) age65Idx.push(ci);
+          });
+          if (!age65Idx.length) return { ok: false, msg: filename + '：找不到 65 歲以上欄位' };
+
+          const agg = new Map();
+          let ymSeen = '';
+          parsed.rows.forEach((r) => {
+            const area = (r[idxArea] || '').trim();
+            if (!area.startsWith('新北市')) return;
+            const distName = area.replace(/^新北市/, '').trim();
+            if (!byName.has(distName)) return;
+            if (!ymSeen && r[idxYm]) ymSeen = String(r[idxYm]).trim();
+            if (!agg.has(distName)) agg.set(distName, { hh: 0, pop: 0, pop65: 0 });
+            const rec = agg.get(distName);
+            rec.hh += toNum(r[idxHh]) || 0;
+            rec.pop += toNum(r[idxPop]) || 0;
+            let p65 = 0;
+            for (let k = 0; k < age65Idx.length; k++) p65 += toNum(r[age65Idx[k]]) || 0;
+            rec.pop65 += p65;
+          });
+
+          if (agg.size < 29) return { ok: false, msg: filename + '：僅找到 ' + agg.size + ' 個新北行政區' };
+          agg.forEach((v, name) => {
+            const d = byName.get(name);
+            d.households = Math.round(v.hh);
+            d.pop = Math.round(v.pop);
+            d.pop65 = Math.round(v.pop65);
+          });
+          EMBEDDED_STORE.loadedSources.pop65 = true;
+          EMBEDDED_STORE.sourcePeriods.pop65 = ymSeen ? ('已匯入 戶政 ' + ymSeen) : '已匯入 戶政村里人口';
+          return { ok: true, type: 'pop65', msg: '已補齊 29 區戶政戶數與 65 歲以上人口（' + (ymSeen || filename) + '）' };
+        }
+
+        if (h.includes('資料期別') && h.includes('縣市/地區') && h.some((c) => c.includes('房屋稅籍住宅類數量'))) {
+          const idxPer = h.indexOf('資料期別');
+          const idxArea = h.indexOf('縣市/地區');
+          const idxTot = h.findIndex((c) => c.includes('房屋稅籍住宅類數量'));
+          const idxAvg = h.findIndex((c) => c.includes('住宅平均屋齡'));
+          const idx3040 = h.findIndex((c) => c.includes('30~40'));
+          const idx4050 = h.findIndex((c) => c.includes('40~50'));
+          const idx50p = h.findIndex((c) => c.includes('50年以上'));
+          if (idxTot < 0 || idx3040 < 0 || idx4050 < 0 || idx50p < 0) {
+            return { ok: false, msg: filename + '：屋齡分組欄位不完整' };
+          }
+
+          let maxPeriod = '';
+          parsed.rows.forEach((r) => {
+            const p = (r[idxPer] || '').trim();
+            if (p > maxPeriod) maxPeriod = p;
+          });
+
+          let matched = 0;
+          parsed.rows.forEach((r) => {
+            if ((r[idxPer] || '').trim() !== maxPeriod) return;
+            const area = (r[idxArea] || '').trim();
+            if (!area.startsWith('新北市') || area === '新北市') return;
+            const distName = area.replace(/^新北市/, '').trim();
+            const d = byName.get(distName);
+            if (!d) return;
+            const tot = toNum(r[idxTot]);
+            const o30 = (toNum(r[idx3040]) || 0) + (toNum(r[idx4050]) || 0) + (toNum(r[idx50p]) || 0);
+            if (tot && tot > 0) {
+              d.taxHouseUnits = Math.round(tot);
+              d.b1 = Number(((o30 / tot) * 100).toFixed(2));
+              d.avgHouseAge = idxAvg >= 0 ? toNum(r[idxAvg]) : null;
+              matched++;
+            }
+          });
+
+          if (matched < 29) return { ok: false, msg: filename + '：期別 ' + maxPeriod + ' 僅找到 ' + matched + ' 區' };
+          EMBEDDED_STORE.loadedSources.houseAge = true;
+          EMBEDDED_STORE.sourcePeriods.houseAge = '已匯入 房屋稅籍 ' + maxPeriod;
+          return { ok: true, type: 'houseAge', msg: '已補齊 29 區 30 年以上老屋比率（' + maxPeriod + '）' };
+        }
+
+        if (h.includes('郵遞區號') && h.includes('項目') && h.some((c) => c.includes('售電度數'))) {
+          const idxYr = h.indexOf('年度');
+          const idxZip = h.indexOf('郵遞區號');
+          const idxDist = h.indexOf('行政區');
+          const idxItem = h.indexOf('項目');
+          const idxUsers = h.findIndex((c) => c.includes('用戶數'));
+          const idxKwh = h.findIndex((c) => c.includes('售電度數'));
+
+          const agg = new Map();
+          let yrSeen = '';
+          parsed.rows.forEach((r) => {
+            const zip = (r[idxZip] || '').trim();
+            if (!NTPC_ZIPS.has(zip)) return;
+            if ((r[idxItem] || '').trim() !== '1表燈非營業用') return;
+            let distName = (r[idxDist] || '').trim();
+            if (!distName.endsWith('區')) distName += '區';
+            if (!byName.has(distName)) return;
+            if (!yrSeen && idxYr >= 0 && r[idxYr]) yrSeen = String(r[idxYr]).trim();
+            const kwh = toNum(r[idxKwh]);
+            const users = toNum(r[idxUsers]);
+            if (kwh === null || users === null) return;
+            if (!agg.has(distName)) agg.set(distName, { kwh: 0, usersSum: 0, months: 0 });
+            const rec = agg.get(distName);
+            rec.kwh += kwh;
+            rec.usersSum += users;
+            rec.months += 1;
+          });
+
+          if (agg.size < 29) return { ok: false, msg: filename + '：僅找到 ' + agg.size + ' 個新北行政區表燈資料' };
+          agg.forEach((v, name) => {
+            const d = byName.get(name);
+            const avgUsers = v.usersSum / v.months;
+            d.tpKwh = Math.round(v.kwh);
+            d.tpUsersAvg = Number(avgUsers.toFixed(2));
+            d.p2 = Number((v.kwh / avgUsers).toFixed(1));
+          });
+          EMBEDDED_STORE.loadedSources.taipower = true;
+          EMBEDDED_STORE.sourcePeriods.taipower = yrSeen ? ('已匯入 臺電 ' + yrSeen + ' 年') : '已匯入 臺電表燈用電';
+          return { ok: true, type: 'taipower', msg: '已補齊 29 區表燈非營業用電（民國 ' + (yrSeen || '114') + ' 年）' };
+        }
+
+        return { ok: false, msg: filename + '：非預期之 3 份官方 CSV 格式' };
+      }
+
+      function computeAverageRanks(values) {
+        const indexed = values
+          .map((v, i) => ({ v, i }))
+          .filter((item) => item.v !== null && item.v !== undefined && !Number.isNaN(item.v))
+          .sort((a, b) => a.v - b.v);
+
+        const ranks = new Array(values.length).fill(null);
+        let idx = 0;
+        while (idx < indexed.length) {
+          let end = idx;
+          while (end + 1 < indexed.length && indexed[end + 1].v === indexed[idx].v) end++;
+          const avg = (idx + 1 + end + 1) / 2;
+          for (let k = idx; k <= end; k++) ranks[indexed[k].i] = avg;
+          idx = end + 1;
+        }
+        return { ranks, validCount: indexed.length };
+      }
+
+      function standardizeArray(rawVals, opts, normMode) {
+        if (opts.zeroInflated) {
+          const posVals = rawVals.map((v) => (v !== null && v > 0 ? v : null));
+          const { ranks, validCount } = computeAverageRanks(posVals);
+          if (validCount === 0) return rawVals.map((v) => (v === null ? null : 0));
+          if (normMode === 'log') {
+            const logs = posVals.map((v) => (v !== null ? Math.log(1 + v) : null));
+            const validLogs = logs.filter((v) => v !== null);
+            const minL = Math.min(...validLogs);
+            const maxL = Math.max(...validLogs);
+            return rawVals.map((v, i) => {
+              if (v === null) return null;
+              if (v === 0) return 0;
+              return maxL === minL ? 100 : ((logs[i] - minL) / (maxL - minL)) * 90 + 10;
+            });
+          }
+          return rawVals.map((v, i) => {
+            if (v === null) return null;
+            if (v === 0) return 0;
+            return (ranks[i] / validCount) * 100;
+          });
+        }
+
+        if (normMode === 'log') {
+          const logs = rawVals.map((v) => (v !== null && v !== undefined ? Math.log(1 + Math.max(0, v)) : null));
+          const validLogs = logs.filter((v) => v !== null);
+          if (!validLogs.length) return rawVals.map(() => null);
+          const minL = Math.min(...validLogs);
+          const maxL = Math.max(...validLogs);
+          return logs.map((lv) => {
+            if (lv === null) return null;
+            const scaled = maxL === minL ? 50 : ((lv - minL) / (maxL - minL)) * 100;
+            const bounded = 1.5 + (scaled / 100) * 97;
+            return opts.reverse ? 100 - bounded : bounded;
+          });
+        }
+
+        const { ranks, validCount } = computeAverageRanks(rawVals);
+        if (validCount === 0) return rawVals.map(() => null);
+        return ranks.map((r) => {
+          if (r === null) return null;
+          const pr = ((r - 0.5) / validCount) * 100;
+          return opts.reverse ? 100 - pr : pr;
+        });
+      }
+
+      function buildDerivedMetrics(districts) {
+        return districts.map((d) => {
+          const hVal = state.heatMetric === 'h35' ? d.h35 : state.heatMetric === 'h36' ? d.h36 : d.jja;
+          const p1Val = state.p1Scope === 'all' ? (d.tot1Power + d.tot1Mfg) : d.tot1Mfg;
+          const p2Val = d.p2;
+          const b1Val = d.b1;
+          const b2Val = (d.t34Rent / d.t34Tot) * 100;
+          const ownNarrow = (d.t34Own / d.t34Tot) * 100;
+          const ownKin = (d.t34Kin / d.t34Tot) * 100;
+          const d1Val = d.pop65 !== null ? (d.pop65 / d.pop) * 100 : null;
+          const d2UsesPop65 = d.pop65 !== null && d.pop65 > 0;
+          const d2Val = d2UsesPop65 ? (d.elaQ1 / d.pop65) * 100 : (d.elaQ1 / d.pop) * 100;
+          const midRate = (d.midLowP / d.pop) * 100;
+          const lowRate = (d.lowP / d.pop) * 100;
+          const d3Val = state.d3Mode === 'mid' ? midRate : lowRate;
+          const d4Val = d.incP25;
+
+          return {
+            ...d,
+            hVal,
+            p1Val,
+            p2Val,
+            b1Val,
+            b2Val,
+            ownNarrow,
+            ownKin,
+            d1Val,
+            d2Val,
+            d2UsesPop65,
+            midRate,
+            lowRate,
+            d3Val,
+            d4Val
+          };
+        });
+      }
+
+      function computeSubScoreMap(derived, normMode) {
+        const defs = [
+          { key: 'h1', field: 'hVal', reverse: false, zeroInflated: false },
+          { key: 'p1', field: 'p1Val', reverse: false, zeroInflated: true },
+          { key: 'p2', field: 'p2Val', reverse: false, zeroInflated: false },
+          { key: 'b1', field: 'b1Val', reverse: false, zeroInflated: false },
+          { key: 'b2', field: 'b2Val', reverse: false, zeroInflated: false },
+          { key: 'd1', field: 'd1Val', reverse: false, zeroInflated: false },
+          { key: 'd2', field: 'd2Val', reverse: false, zeroInflated: false },
+          { key: 'd3', field: 'd3Val', reverse: false, zeroInflated: false },
+          { key: 'd4', field: 'd4Val', reverse: true, zeroInflated: false }
+        ];
+        const map = {};
+        defs.forEach((def) => {
+          map[def.key] = standardizeArray(derived.map((r) => r[def.field]), def, normMode);
+        });
+        return map;
+      }
+
+      function calculateAll() {
+        const derived = buildDerivedMetrics(EMBEDDED_STORE.districts);
+        const subMap = computeSubScoreMap(derived, state.normMode);
+        const dimKeys = { H: ['h1'], P: ['p1', 'p2'], B: ['b1', 'b2'], D: ['d1', 'd2', 'd3', 'd4'] };
+        const allKeys = ['h1', 'p1', 'p2', 'b1', 'b2', 'd1', 'd2', 'd3', 'd4'];
+
+        const rows = derived.map((d, idx) => {
+          const subScores = {};
+          const missingKeys = [];
+          allKeys.forEach((k) => {
+            const v = subMap[k][idx];
+            subScores[k] = v;
+            if (v === null) missingKeys.push(k);
+          });
+
+          const dimScores = {};
+          Object.keys(dimKeys).forEach((dim) => {
+            const keys = dimKeys[dim];
+            let sum = 0;
+            let cnt = 0;
+            keys.forEach((k) => {
+              if (subScores[k] !== null) {
+                sum += subScores[k];
+                cnt++;
+              }
+            });
+            dimScores[dim] = cnt > 0 ? sum / cnt : 0;
+          });
+
+          const E = state.weightH * dimScores.H + (1 - state.weightH) * dimScores.P;
+          const V = state.weightB * dimScores.B + (1 - state.weightB) * dimScores.D;
+          const R = state.aggMode === 'geo' ? Math.sqrt(Math.max(0, E * V)) : 0.5 * E + 0.5 * V;
+          const Seq = (R / 100) * d.pop;
+
+          return {
+            ...d,
+            subScores,
+            dimScores,
+            E,
+            V,
+            R,
+            Seq,
+            validCount: allKeys.length - missingKeys.length,
+            totalScoreItems: allKeys.length,
+            missingKeys
+          };
+        });
+
+        const { ranks: seqRanks, validCount: nSeq } = computeAverageRanks(rows.map((r) => r.Seq));
+        const rAsc = rows.map((r) => r.R).sort((a, b) => a - b);
+        const seqAsc = rows.map((r) => r.Seq).sort((a, b) => a - b);
+        const medianR = rAsc[Math.floor(rAsc.length / 2)];
+        const medianSeq = seqAsc[Math.floor(seqAsc.length / 2)];
+
+        const sortedR = [...rows].sort((a, b) => b.R - a.R);
+        const sortedSeq = [...rows].sort((a, b) => b.Seq - a.Seq);
+
+        rows.forEach((row, i) => {
+          row.seqPR = ((seqRanks[i] - 0.5) / nSeq) * 100;
+          row.rRank = sortedR.findIndex((x) => x.id === row.id) + 1;
+          row.seqRank = sortedSeq.findIndex((x) => x.id === row.id) + 1;
+
+          if (row.R >= medianR && row.Seq >= medianSeq) {
+            row.quad = 'q1';
+            row.quadLabel = '雙高優先區';
+            row.quadColor = '#8C3B2B';
+            row.citizenVerdict = '跟新北其他區比起來，這裡的高溫與居住社經壓力偏高，且設籍人口規模較大。';
+          } else if (row.R >= medianR && row.Seq < medianSeq) {
+            row.quad = 'q2';
+            row.quadLabel = '保底輔導區';
+            row.quadColor = '#8A6B32';
+            row.citizenVerdict = '這裡住的人不算多，但高溫、排放、老屋或弱勢壓力偏高，只看人數分配時容易被忽略。';
+          } else if (row.R < medianR && row.Seq >= medianSeq) {
+            row.quad = 'q3';
+            row.quadLabel = '節能減量區';
+            row.quadColor = '#4A5D68';
+            row.citizenVerdict = '這裡平均壓力不算最重，但設籍人口規模較大，適合推動建築與社區節電。';
+          } else {
+            row.quad = 'q4';
+            row.quadLabel = '例行追蹤區';
+            row.quadColor = '#8C877E';
+            row.citizenVerdict = '這裡各項暴露與脆弱壓力在新北市 29 行政區裡相對平緩。';
+          }
+        });
+
+        state.computed = rows;
+        state.medianR = medianR;
+        state.medianSeq = medianSeq;
+        state.kmeansMap = runDynamicKMeans(rows);
+      }
+
+      function runDynamicKMeans(rows) {
+        const pts = rows.map((r) => [r.dimScores.H, r.dimScores.P, r.dimScores.B, r.dimScores.D]);
+        const n = pts.length;
+        const k = 4;
+
+        const seedIndices = [];
+        let firstIdx = 0;
+        let maxSum = -1;
+        pts.forEach((p, i) => {
+          const s = p[0] + p[1] + p[2] + p[3];
+          if (s > maxSum) {
+            maxSum = s;
+            firstIdx = i;
+          }
+        });
+        seedIndices.push(firstIdx);
+
+        while (seedIndices.length < k) {
+          let bestI = 0;
+          let bestMinD = -1;
+          for (let i = 0; i < n; i++) {
+            if (seedIndices.includes(i)) continue;
+            let minD = Infinity;
+            for (let j = 0; j < seedIndices.length; j++) {
+              const s = pts[seedIndices[j]];
+              const d = Math.hypot(pts[i][0] - s[0], pts[i][1] - s[1], pts[i][2] - s[2], pts[i][3] - s[3]);
+              if (d < minD) minD = d;
+            }
+            if (minD > bestMinD) {
+              bestMinD = minD;
+              bestI = i;
+            }
+          }
+          seedIndices.push(bestI);
+        }
+
+        let centroids = seedIndices.map((idx) => [...pts[idx]]);
+        const assign = new Array(n).fill(0);
+
+        for (let iter = 0; iter < 25; iter++) {
+          let changed = false;
+          for (let i = 0; i < n; i++) {
+            let best = 0;
+            let bestD = Infinity;
+            for (let ci = 0; ci < k; ci++) {
+              const c = centroids[ci];
+              const d = Math.hypot(pts[i][0] - c[0], pts[i][1] - c[1], pts[i][2] - c[2], pts[i][3] - c[3]);
+              if (d < bestD) {
+                bestD = d;
+                best = ci;
+              }
+            }
+            if (assign[i] !== best) {
+              assign[i] = best;
+              changed = true;
+            }
+          }
+          if (!changed) break;
+          for (let ci = 0; ci < k; ci++) {
+            const members = pts.filter((_, i) => assign[i] === ci);
+            if (members.length > 0) {
+              centroids[ci] = [0, 1, 2, 3].map((dim) => members.reduce((s, m) => s + m[dim], 0) / members.length);
+            }
+          }
+        }
+
+        const remaining = [0, 1, 2, 3];
+        const clusterMeta = new Array(4);
+
+        const pickMax = (scoreFn) => {
+          let bestIdx = remaining[0];
+          let bestVal = -Infinity;
+          remaining.forEach((ci) => {
+            const val = scoreFn(centroids[ci]);
+            if (val > bestVal) {
+              bestVal = val;
+              bestIdx = ci;
+            }
+          });
+          remaining.splice(remaining.indexOf(bestIdx), 1);
+          return bestIdx;
+        };
+
+        const pCluster = pickMax((c) => c[1] - 0.15 * c[3]);
+        clusterMeta[pCluster] = { tech: '排放用電偏高型', plainTag: '大廠或高用電區', color: '#1F1E1B' };
+
+        const dCluster = pickMax((c) => c[3] - 0.35 * c[0]);
+        clusterMeta[dCluster] = { tech: '高齡社經脆弱型', plainTag: '高齡弱勢比例高區', color: '#8A6B32' };
+
+        const hbCluster = pickMax((c) => c[0] + c[2]);
+        clusterMeta[hbCluster] = { tech: '高溫老屋都會型', plainTag: '高溫老屋密集區', color: '#8C3B2B' };
+
+        const calmCluster = remaining[0];
+        clusterMeta[calmCluster] = { tech: '相對平緩型', plainTag: '壓力相對平緩區', color: '#6E6A63' };
+
+        const map = new Map();
+        rows.forEach((r, idx) => {
+          map.set(r.id, { ...clusterMeta[assign[idx]] });
+        });
+        return map;
+      }
+
+      function runMonteCarlo(iterations) {
+        const iters = iterations || 1000;
+        const derived = buildDerivedMetrics(EMBEDDED_STORE.districts);
+        const base = computeSubScoreMap(derived, state.normMode);
+        const n = derived.length;
+        const topK = Math.ceil(n * 0.25);
+
+        const hits = new Map();
+        derived.forEach((d) => hits.set(d.id, 0));
+
+        let seed = 1160118;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+
+        const avgWeighted = (vals, ws) => {
+          let s = 0;
+          let wSum = 0;
+          for (let j = 0; j < vals.length; j++) {
+            if (vals[j] !== null) {
+              s += vals[j] * ws[j];
+              wSum += ws[j];
+            }
+          }
+          return wSum > 0 ? s / wSum : 0;
+        };
+
+        for (let iter = 0; iter < iters; iter++) {
+          const wH = 0.25 + rand() * 0.55;
+          const wB = 0.25 + rand() * 0.55;
+          const wp = [0.2 + rand() * 0.6, 0.2 + rand() * 0.6];
+          const wb = [0.2 + rand() * 0.6, 0.2 + rand() * 0.6];
+          const wd = [0.2 + rand() * 0.6, 0.2 + rand() * 0.6, 0.2 + rand() * 0.6, 0.2 + rand() * 0.6];
+
+          const arr = new Array(n);
+          for (let i = 0; i < n; i++) {
+            const H = base.h1[i];
+            const P = avgWeighted([base.p1[i], base.p2[i]], wp);
+            const B = avgWeighted([base.b1[i], base.b2[i]], wb);
+            const D = avgWeighted([base.d1[i], base.d2[i], base.d3[i], base.d4[i]], wd);
+            const E = wH * H + (1 - wH) * P;
+            const V = wB * B + (1 - wB) * D;
+            const R = state.aggMode === 'geo' ? Math.sqrt(Math.max(0, E * V)) : 0.5 * E + 0.5 * V;
+            arr[i] = { id: derived[i].id, R };
+          }
+          arr.sort((a, b) => b.R - a.R);
+          for (let k = 0; k < topK; k++) {
+            hits.set(arr[k].id, hits.get(arr[k].id) + 1);
+          }
+        }
+
+        const prob = new Map();
+        hits.forEach((c, id) => prob.set(id, Math.round((c / iters) * 100)));
+        state.mcMap = prob;
+      }
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const t = btn.getAttribute('data-tab');
+          const active = t === tabName;
+          btn.className = active
+            ? 'tab-btn py-2.5 text-base font-bold border-b-2 border-ink text-ink transition-colors' + (t === 'method' ? ' sm:ml-auto' : '')
+            : 'tab-btn py-2.5 text-base font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors' + (t === 'method' ? ' sm:ml-auto' : '');
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== 'panel-' + tabName);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderDataStatusUI() {
+        const s = EMBEDDED_STORE.loadedSources;
+        const p = EMBEDDED_STORE.sourcePeriods;
+        const loadedCount = (s.pop65 ? 1 : 0) + (s.houseAge ? 1 : 0) + (s.taipower ? 1 : 0);
+        const totalLoadedIndicators = 6 + loadedCount;
+
+        const topBanner = document.getElementById('topStatusBannerText');
+        const homeNote = document.getElementById('homeDataNote');
+        if (loadedCount === 3) {
+          topBanner.innerHTML = '<strong>資料狀態：</strong>新北市 29 行政區全部 9 項算分指標與 1 項租金背景皆已載入真實官方資料（基準日：2026 年 12 月 26 日）。';
+          homeNote.textContent = '註：全部 9 項算分指標皆為官方公開真實統計，各指標年份已標註於欄位與「看這區資料年份與來源」。';
+        } else {
+          topBanner.innerHTML = '<strong>資料狀態：</strong>已內嵌新北市 29 區 ' + totalLoadedIndicators + '／9 項算分真實資料與租金背景；尚待於「計算與來源」匯入 ' + (3 - loadedCount) + ' 份官方 CSV 補齊全部指標。';
+          homeNote.textContent = '註：目前採用已內嵌之 ' + totalLoadedIndicators + '／9 項官方真實資料計算，未匯入之 CSV 欄位自動重正規化不補零；可至「計算與來源」補選官方 CSV 並匯出獨立 HTML。';
+        }
+
+        const cards = [
+          {
+            ok: s.pop65,
+            title: '1. 戶政單歲人口 CSV',
+            file: 'opendata11511M030.csv',
+            status: p.pop65,
+            desc: '補齊 29 區 65 歲以上比例（d1）及獨居長輩占高齡人口比分母'
+          },
+          {
+            ok: s.houseAge,
+            title: '2. 房屋稅籍屋齡 CSV',
+            file: '統計資訊主題查詢_房屋稅籍住宅類數量依屋齡區分_*.csv',
+            status: p.houseAge,
+            desc: '補齊 29 區 115Q3 屋齡 30 年以上老屋比率（b1）與平均屋齡'
+          },
+          {
+            ok: s.taipower,
+            title: '3. 臺電鄉鎮用電 CSV',
+            file: 'dist_kwh_114.csv',
+            status: p.taipower,
+            desc: '補齊 29 區 2025 年表燈非營業用每用戶平均年用電（p2）'
+          }
+        ];
+
+        document.getElementById('csvStatusGrid').innerHTML = cards.map((c) => `
+          <div class="rounded-lg border ${c.ok ? 'border-ink bg-paper/70' : 'border-line bg-paper/30'} p-3.5 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-ink">${c.title}</span>
+              <span class="text-xs font-bold ${c.ok ? 'text-ink' : 'text-alert'}">${c.ok ? '已就緒' : '待匯入'}</span>
+            </div>
+            <div class="text-xs font-mono text-muted break-all">${c.status}</div>
+            <p class="text-xs text-muted leading-relaxed">${c.desc}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderCitizenSelects() {
+        const homeSel = document.getElementById('citizenDistrictSelect');
+        homeSel.innerHTML = EMBEDDED_STORE.districts
+          .map((d) => `<option value="${d.id}" ${d.id === state.selectedId ? 'selected' : ''}>${d.name}</option>`)
+          .join('');
+
+        const fbSel = document.getElementById('feedbackDistrict');
+        if (fbSel.options.length <= 1) {
+          fbSel.innerHTML = '<option value="不填">不填也可以</option>' +
+            EMBEDDED_STORE.districts.map((d) => `<option value="${d.name}">${d.name}</option>`).join('');
+        }
+      }
+
+      function renderCitizenHome() {
+        const d = state.computed.find((x) => x.id === state.selectedId);
+        if (!d) return;
+
+        const cluster = state.kmeansMap.get(d.id);
+        const mcProb = state.mcMap.get(d.id) || 0;
+
+        document.getElementById('citizenDistrictName').textContent = d.name;
+        document.getElementById('citizenTypeTag').textContent = cluster.plainTag;
+
+        const compTag = document.getElementById('citizenCompletenessTag');
+        if (d.validCount === d.totalScoreItems) {
+          compTag.textContent = '全部 9 項算分指標皆為官方真實資料';
+          compTag.className = 'text-muted';
+        } else {
+          compTag.textContent = '目前以 ' + d.validCount + '／' + d.totalScoreItems + ' 項已匯入官方指標算分';
+          compTag.className = 'font-medium text-alert';
+        }
+
+        document.getElementById('citizenVerdictText').textContent = d.citizenVerdict;
+
+        const confText = document.getElementById('citizenConfidenceText');
+        if (mcProb >= 70) {
+          confText.textContent = '在 1,000 次隨機權重模擬下，這區有 ' + mcProb + '% 機率排在前 25%，屬於穩健高壓力區。';
+        } else if (mcProb >= 35) {
+          confText.textContent = '在 1,000 次權重模擬下，這區有 ' + mcProb + '% 機率排在前 25%，名次會隨關注重點調整。';
+        } else {
+          confText.textContent = '在多數權重組合下，這區落在中段或相對平緩區間（前 25% 機率 ' + mcProb + '%）。';
+        }
+
+        const rentSrcNote = d.rentO30P50 !== null
+          ? '本區「整戶(層) × 30 年以上」有效契約 ' + fmtInt(d.rentO30N) + ' 筆，僅作背景展示不入分。'
+          : (d.rentAllN !== null
+            ? '本區全型態有效租約 ' + fmtInt(d.rentAllN) + ' 筆，但細分至屋齡 30 年以上整戶(層)後未達 40 筆門檻，依法不單獨揭露。'
+            : '本區有效租約未達 40 筆門檻，官方未揭露租金分位數。');
+
+        document.getElementById('citizenSourceDetails').innerHTML = `
+          <p><strong class="text-ink">高溫暴露：</strong>2020 至 2024 年 0.01 度網格化日最高溫彙整（新北 29 區 1,846 格、零缺值；主採 ≥35°C 年均日數，原始檔授權待確認）。</p>
+          <p><strong class="text-ink">列管大廠：</strong>環境部 GHG_P_01（2025 年應盤查登錄清冊），算分採直接排放 tot1_value 以免與臺電售電重複計算；依法不公開單廠實繳碳費。</p>
+          <p><strong class="text-ink">老屋與租屋：</strong>內政部 2026 年第 3 季（115Q3）房屋稅籍屋齡 CSV、主計總處 2020 年普查表 34、內政部 2026 年 3 月（11503）表一。${rentSrcNote}</p>
+          <p><strong class="text-ink">用電與居民：</strong>臺電 2025 年表燈非營業用電（不含高壓與特高壓工業）、內政部戶政司 77132（2026 年 11 月）、衛福部 2.4.2 獨居老人（鎖定 2026Q1 避開 Q2 異常）、衛福部 1.1.6 中低收入戶與 1.1.2 低收入戶（2026Q3 並排不相加）、財政部 103066（2023 年度綜稅 P25，不含免申報家庭）。</p>
+        `;
+
+        document.getElementById('cardHeatDays').textContent = d.h35.toFixed(2);
+        document.getElementById('cardHeatSub').textContent = '對照：≥36°C 年均 ' + d.h36.toFixed(2) + ' 天／年｜6–8 月夏季均溫 ' + d.jja.toFixed(2) + '°C';
+        document.getElementById('cardHeatNote').textContent = '改採 35°C 門檻可涵蓋 29 區非零差異（最高永和 27.90 天、最低石門 0.13 天），同時反映 5 月與 9 月之高溫極端事件。';
+
+        const facHead = document.getElementById('cardFactoryHeadline');
+        const facBreak = document.getElementById('cardFactoryBreakdown');
+        const facNote = document.getElementById('cardFactoryNote');
+        const totalPlants = d.powerPlants.length + d.mfgPlants.length;
+
+        if (totalPlants === 0) {
+          facHead.textContent = '無 2025 年應盤查登錄列管大廠';
+          facBreak.innerHTML = '';
+          facNote.textContent = '一般住家、商店與汽機車仍會產生碳排，只是本區不在環境部 2025 年（民國 114 年）應盤查登錄大廠名單內。';
+        } else {
+          facHead.textContent = '列管大廠共 ' + totalPlants + ' 座（電力供應業 ' + d.powerPlants.length + ' 座、製造業 ' + d.mfgPlants.length + ' 座）';
+          const parts = [];
+          if (d.powerPlants.length > 0) {
+            const names = d.powerPlants.map((x) => x.name + '（直接排放 ' + fmtInt(x.tot1) + ' 公噸）').join('；');
+            parts.push('<div class="border-l-2 border-alert pl-3"><strong class="text-ink">發電廠（電力供應業）：</strong>' + names + '</div>');
+          }
+          if (d.mfgPlants.length > 0) {
+            const names = d.mfgPlants.map((x) => x.name + '（直接排放 ' + fmtInt(x.tot1) + ' 公噸）').join('；');
+            parts.push('<div class="border-l-2 border-ink pl-3"><strong class="text-ink">製造業：</strong>' + names + '</div>');
+          }
+          facBreak.innerHTML = parts.join('');
+          facNote.textContent = '註：2025 年本區列管廠外購電力間接排放另為 ' + fmtInt(d.tot2) + ' 公噸，為避免與臺電售電重複計算，主公式僅計直接排放（tot1_value）；政府依法不公開單廠實繳碳費金額。';
+        }
+
+        document.getElementById('cardOldHouse').textContent = d.b1 !== null ? d.b1.toFixed(1) + '%' : '待匯入 CSV';
+        document.getElementById('cardRentRate').textContent = d.b2Val.toFixed(1) + '%';
+        document.getElementById('cardOwnRateLine').textContent =
+          '2020 年普查狹義自有率 ' + d.ownNarrow.toFixed(1) + '%（另含非同住配偶、父母或子女擁有 ' + d.ownKin.toFixed(1) + '%）' +
+          (d.avgHouseAge !== null ? '｜2026Q3 平均屋齡 ' + d.avgHouseAge.toFixed(1) + ' 歲' : '');
+
+        const rentBox = document.getElementById('cardRentBurdenBox');
+        if (d.rentO30P50 !== null) {
+          rentBox.innerHTML = '2026 年 3 月「整戶(層) × 30 年以上」月租中位數 <strong>' + fmtInt(d.rentO30P50) + ' 元</strong>（P25 ' + fmtInt(d.rentO30P25) + '～P75 ' + fmtInt(d.rentO30P75) + ' 元，有效契約 ' + fmtInt(d.rentO30N) + ' 筆；純展示不入分）。';
+        } else if (d.rentAllN !== null) {
+          rentBox.innerHTML = '2026 年 3 月全型態有效租約 <strong>' + fmtInt(d.rentAllN) + ' 筆</strong>（中位數 ' + fmtInt(d.rentAllP50) + ' 元），但細分至屋齡 30 年以上整戶(層)後未達 40 筆門檻，未單獨揭露。';
+        } else {
+          rentBox.innerHTML = '2026 年 3 月租金統計本區有效租約未達 40 筆門檻，官方未揭露租金分位數（純展示不入分）。';
+        }
+
+        if (d.p2 !== null) {
+          document.getElementById('cardElectricity').textContent = fmtInt(d.p2);
+          document.getElementById('cardElectricityUnit').textContent = '度／用戶（年均 ' + fmtInt(d.tpUsersAvg) + ' 戶）';
+        } else {
+          document.getElementById('cardElectricity').textContent = '待匯入 CSV';
+          document.getElementById('cardElectricityUnit').textContent = '';
+        }
+
+        const elderlyHtml = d.pop65 !== null
+          ? fmtInt(d.pop65) + ' 人 <span class="text-sm font-normal text-muted">(' + d.d1Val.toFixed(1) + '%)</span>'
+          : '<span class="text-sm font-normal text-muted">待匯入戶政 CSV（全區 ' + fmtInt(d.pop) + ' 人）</span>';
+
+        const solitarySub = d.d2UsesPop65
+          ? '占 65+ 人口 ' + d.d2Val.toFixed(2) + '%'
+          : '每百位設籍人口 ' + d.d2Val.toFixed(2) + ' 人（匯入戶政 CSV 後改以 65+ 為分母）';
+
+        document.getElementById('cardResidentsList').innerHTML = `
+          <div>
+            <div class="text-muted">65 歲以上長輩（2026/11）</div>
+            <div class="font-mono text-base font-bold text-ink">${elderlyHtml}</div>
+          </div>
+          <div>
+            <div class="text-muted">列冊獨居長輩（2026Q1）</div>
+            <div class="font-mono text-base font-bold text-ink">${fmtInt(d.elaQ1)} 人</div>
+            <div class="text-xs text-muted">${solitarySub}</div>
+          </div>
+          <div>
+            <div class="text-muted">中低收入戶（2026Q3，算分主項）</div>
+            <div class="font-mono text-base font-bold text-ink">${fmtInt(d.midLowP)} 人 <span class="text-sm font-normal text-muted">(${d.midRate.toFixed(2)}%)</span></div>
+            <div class="text-xs text-muted">${fmtInt(d.midLowHh)} 戶</div>
+          </div>
+          <div>
+            <div class="text-muted">低收入戶（2026Q3，並排不相加）</div>
+            <div class="font-mono text-base font-bold text-ink">${fmtInt(d.lowP)} 人 <span class="text-sm font-normal text-muted">(${d.lowRate.toFixed(2)}%)</span></div>
+            <div class="text-xs text-muted">${fmtInt(d.lowHh)} 戶</div>
+          </div>
+          <div class="sm:col-span-2 pt-1 border-t border-line/60">
+            <div class="text-muted">2023 年度綜稅低所得參考（第一分位數 P25 ／ 中位數）</div>
+            <div class="font-mono text-base font-bold text-ink">年約 ${(d.incP25 / 10).toFixed(1)} 萬 ／ ${(d.incMed / 10).toFixed(1)} 萬</div>
+            <div class="text-xs text-muted mt-0.5">註：僅含申報核定戶，免報稅家戶未納入，故與社福名冊並列參考；獨居長輩鎖定 115Q1 以避開 115Q2 中和／永和異常。</div>
+          </div>
+        `;
+
+        renderCitizenRankList();
+      }
+
+      function renderCitizenRankList() {
+        const listEl = document.getElementById('citizenRankList');
+        const explainEl = document.getElementById('citizenRankExplain');
+        const isScale = state.citizenView === 'scale';
+
+        explainEl.textContent = isScale
+          ? '目前依「涵蓋人口規模 Sₑ」排序：以各區壓力乘上設籍總人口（壓力加權人當量，不等於實名脆弱人數）。'
+          : '目前依「每區平均壓力 Rᵢ」排序：人口較少的區域不會被大區蓋過。';
+
+        const sorted = [...state.computed].sort((a, b) => (isScale ? b.Seq - a.Seq : b.R - a.R));
+        const maxVal = isScale ? Math.max(...sorted.map((d) => d.Seq), 1) : 100;
+        let visible = state.showAll29 ? sorted : sorted.slice(0, 8);
+        if (!state.showAll29 && !visible.some((d) => d.id === state.selectedId)) {
+          const cur = sorted.find((d) => d.id === state.selectedId);
+          if (cur) visible = [...visible, cur];
+        }
+
+        listEl.innerHTML = visible.map((d) => {
+          const rankNum = sorted.findIndex((x) => x.id === d.id) + 1;
+          const isSelected = d.id === state.selectedId;
+          const barPct = isScale ? Math.max(6, (d.Seq / maxVal) * 100) : Math.max(8, d.R);
+          const levelWord = isScale ? fmtInt(d.Seq) + ' 人當量' : d.R.toFixed(1) + ' 分';
+          const barTone = rankNum <= 8 ? 'bg-ink' : rankNum <= 19 ? 'bg-ink/55' : 'bg-ink/30';
+
+          return `
+            <button type="button" data-pick-id="${d.id}" class="citizen-rank-row w-full text-left px-5 py-4 transition-colors ${isSelected ? 'bg-paperDeep/75' : 'bg-white hover:bg-paper/60'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-base">
+                <div class="flex flex-wrap items-center gap-2 font-bold text-ink">
+                  <span class="w-7 text-sm font-mono text-muted">${rankNum}.</span>
+                  <span>${d.name}</span>
+                  ${isSelected ? '<span class="text-sm font-normal text-muted">（目前查看）</span>' : ''}
+                  ${(d.powerPlants.length + d.mfgPlants.length) > 0 ? '<span class="text-xs font-normal text-muted">· 有列管廠</span>' : ''}
+                </div>
+                <span class="text-sm font-mono font-bold ${rankNum <= 8 ? 'text-ink' : 'text-muted'}">${levelWord}</span>
+              </div>
+              <div class="w-full h-2 bg-paperDeep rounded-full overflow-hidden mt-2.5">
+                <div class="h-full ${barTone} rounded-full" style="width:${barPct.toFixed(1)}%"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.citizen-rank-row').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectDistrict(btn.getAttribute('data-pick-id'));
+            window.scrollTo({ top: 180, behavior: 'smooth' });
+          });
+        });
+
+        document.getElementById('toggleAll29Btn').textContent = state.showAll29 ? '收合只看前 8 區' : '展開全部 29 行政區';
+      }
+
+      function renderLedger() {
+        document.getElementById('plainRevenueBars').innerHTML = LEDGER_DATA.revenue.map((r) => `
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap justify-between gap-2 text-sm sm:text-base">
+              <span class="font-bold text-ink">${r.label}</span>
+              <span class="font-mono font-bold text-ink">${r.amount.toFixed(1)} 億（${r.pct}%）</span>
+            </div>
+            <div class="w-full h-2.5 bg-paperDeep rounded-full overflow-hidden">
+              <div class="h-full ${r.barClass} rounded-full" style="width:${r.pct}%"></div>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('per100Bars').innerHTML = LEDGER_DATA.per100Budget.map((item) => `
+          <div class="py-4 first:pt-0 last:pb-0 space-y-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div class="font-bold text-ink text-base sm:text-lg">${item.plainTitle}</div>
+              <div class="font-mono font-bold text-ink text-base sm:text-lg">
+                約 ${item.yuan} 元 <span class="text-sm font-normal text-muted">（${item.amount}）</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 bg-paperDeep rounded-full overflow-hidden">
+              <div class="h-full ${item.barClass} rounded-full" style="width:${item.yuan}%"></div>
+            </div>
+            <p class="text-sm sm:text-base text-muted leading-relaxed">${item.plainDesc}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderPriorityOutcome() {
+        const sorted = [...state.computed];
+        if (state.priorityChoice === 'heat') {
+          sorted.sort((a, b) => b.R - a.R);
+        } else if (state.priorityChoice === 'people') {
+          sorted.sort((a, b) => b.Seq - a.Seq);
+        } else if (state.priorityChoice === 'factory') {
+          sorted.sort((a, b) => (b.p1Val - a.p1Val) || (b.R - a.R));
+        } else {
+          sorted.sort((a, b) => (a.rRank + a.seqRank) - (b.rRank + b.seqRank));
+        }
+
+        const myRankIdx = sorted.findIndex((d) => d.id === state.selectedId);
+        const myDist = sorted[myRankIdx];
+        if (myDist) {
+          const myRank = myRankIdx + 1;
+          const posWord = myRank <= 5 ? '位在前 5 名' : myRank >= 25 ? '排序相對較後' : '落在中段位置';
+          document.getElementById('priorityMyDistrictText').innerHTML =
+            '你在「查我家」查看的 <strong class="font-bold">' + myDist.name + '</strong>，依這個原則目前排在 <strong class="font-mono">第 ' + myRank + ' ／ 29 名</strong>（' + posWord + '）。';
+        }
+
+        const top5 = sorted.slice(0, 5);
+        const back5 = sorted.slice(-5).reverse();
+
+        document.getElementById('priorityTop5').innerHTML = top5.map((d, i) => `
+          <button type="button" data-jump-district="${d.id}" class="px-3.5 py-2 rounded-lg bg-ink hover:bg-ink/85 text-paper text-base font-bold transition-colors">
+            ${i + 1}. ${d.name}
+          </button>
+        `).join('');
+
+        document.getElementById('priorityBack5').innerHTML = back5.map((d) => `
+          <button type="button" data-jump-district="${d.id}" class="px-3.5 py-2 rounded-lg border border-ink/35 bg-paper hover:border-ink text-ink text-base font-medium transition-colors">
+            ${d.name}
+          </button>
+        `).join('');
+
+        document.querySelectorAll('[data-jump-district]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectDistrict(btn.getAttribute('data-jump-district'));
+            switchTab('home');
+          });
+        });
+      }
+
+      function evaluateWishRedline(raw) {
+        const text = raw.trim();
+        if (!text) return null;
+
+        if (/(發錢|發現金|普發|每人|每戶|發放|電費補助|電費現金|補貼電費|直接給|給一般家庭)/.test(text)) {
+          return {
+            badge: '依現行規定，這項做法目前無法直接辦理',
+            badgeClass: 'text-alert',
+            plain: '<p><strong>溫室氣體管理基金目前不能直接發放現金或補貼電費給個人。</strong>如果要這樣辦理，必須修法或改由其他公務預算支應。</p><p class="border-l-2 border-ink pl-3.5 text-muted"><strong class="text-ink">可行替代說法：</strong>改由地方政府或社福機構申請經費，為高風險社區或長輩常去的場所加裝隔熱與降溫設備。</p>',
+            law: '《氣候變遷因應法》第 33 條、《溫室氣體管理基金收支保管及運用辦法》（2026 年 9 月 14 日修正，民國 115 年）第 4 條未列個人現金發放或民生電價補貼；《溫室氣體減量技術及氣候變遷調適補助辦法》（2026 年 7 月 14 日發布，民國 115 年）第 2 條未開放一般自然人直接申請。惟 2026 年 9 月冷卻行動第三類已透過老人、長照與身障福利機構法人補助最高至 100%。'
+          };
+        }
+
+        if (/(盤查|自主減量|減碳計畫|增量抵換|碳足跡|大工廠|工廠)/.test(text)) {
+          return {
+            badge: '依現行規定，屬於明定不予無償補助的項目',
+            badgeClass: 'text-alert',
+            plain: '<p><strong>企業本就應自行負擔的排放盤查與自主減量計畫，不能再向溫管基金請領無償補助。</strong></p><p class="border-l-2 border-ink pl-3.5 text-muted"><strong class="text-ink">補充說明：</strong>已通過自主減量計畫的企業，仍可依規定申請淨零專案貸款的信用保證與 1% 利息補貼，用於購置減碳設備。</p>',
+            law: '《溫室氣體減量技術及氣候變遷調適補助辦法》（2026 年 7 月 14 日發布，民國 115 年）第 4 條明定不予補助四項事業法定義務：盤查登錄查驗（第 21 條）、增量抵換（第 24 條）、已核定之自主減量計畫（第 29 條）、強制性碳足跡（第 37 條）。專案貸款另依 2026 年 10 月 15 日發布、11 月 30 日生效之實施要點辦理。'
+          };
+        }
+
+        if (/(公車|班次|營運虧損)/.test(text) && !/(電動公車)/.test(text)) {
+          return {
+            badge: '一般營運虧損不適用，汰換電動公車可評估',
+            badgeClass: 'text-ink',
+            plain: '<p><strong>基金用途以直接減碳與調適專案為主，一般燃油公車增班的日常營運虧損較不適合由此支應。</strong></p><p class="border-l-2 border-ink pl-3.5 text-muted"><strong class="text-ink">可行替代說法：</strong>改為補助地方政府汰換電動公車或建置充電設施，並留意不得與交通部既定補助重複領取。</p>',
+            law: '《溫室氣體管理基金收支保管及運用辦法》第 4 條第 2 至 5 款；《溫室氣體減量技術及氣候變遷調適補助辦法》第 6 條第 3 款規定，同一補助項目不得重複領取其他法令之補助、獎勵或租稅優惠。'
+          };
+        }
+
+        if (/(投票|強制|直接決定|規定一定要)/.test(text)) {
+          return {
+            badge: '依現行規定，無法以網路投票直接決定預算',
+            badgeClass: 'text-alert',
+            plain: '<p><strong>溫管基金預算須經基金管理會審議、行政院核轉並送立法院審查通過，不能由線上投票直接定案。</strong></p><p class="border-l-2 border-ink pl-3.5 text-muted"><strong class="text-ink">正式意見管道：</strong>可將彙整後的數據與建議，提供給政府每兩年一次的執行成果檢討、地方減量執行方案座談會，或公正轉型諮詢程序。</p>',
+            law: '《預算法》附屬單位預算規定及《溫室氣體管理基金收支保管及運用辦法》第 9、11、12 條。現行法定公民參與管道包含《氣候變遷因應法》第 15 條地方座談會、第 33 條第 2 項每兩年執行成果檢討、第 42 條資訊公開及第 46 條公正轉型諮詢。'
+          };
+        }
+
+        if (/(隔熱|降溫|租屋|老屋|長輩|冷氣)/.test(text)) {
+          return {
+            badge: '個人無法直接申請，可透過機構或地方政府辦理',
+            badgeClass: 'text-ink',
+            plain: '<p><strong>目前無法由屋主或房客個人直接申請補助，但可以透過社福機構法人或地方政府專案辦理。</strong></p><p class="border-l-2 border-ink pl-3.5 text-muted"><strong class="text-ink">現行進展：</strong>已有針對老人、長照與身障福利機構的降溫隔熱補助；一般老屋或租屋族，則須由地方政府或中央部會另提專案轉辦。</p>',
+            law: '《溫室氣體減量技術及氣候變遷調適補助辦法》第 2 條（限法人、機構與機關）、第 9 條（政策性考量可突破 50% 上限），以及《氣候變遷因應法》第 45 條。2026 年 9 月冷卻行動第三類已涵蓋福利機構法人最高 100% 補助。'
+          };
+        }
+
+        return {
+          badge: '示範版尚未內建這類情境的細部比對',
+          badgeClass: 'text-ink',
+          plain: '<p><strong>目前這個單頁原型只先內建 5 種常見提問的規則比對，正式版將擴充完整條文檢索。</strong></p><p class="border-l-2 border-ink pl-3.5 text-muted"><strong class="text-ink">基本原則提醒：</strong>基金補助對象限地方政府、學校、事業或民間機構（不含個人），一般案件補助上限為全案 50%，且不得重複領取其他政府補助。</p>',
+          law: '對應《溫室氣體管理基金收支保管及運用辦法》第 4 條及《溫室氣體減量技術及氣候變遷調適補助辦法》第 2、4、6、9 條。'
+        };
+      }
+
+      function renderWishResult() {
+        const card = document.getElementById('wishResultCard');
+        const res = state.lastWishCheck;
+        if (!res) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+
+        const badge = document.getElementById('wishVerdictBadge');
+        badge.textContent = res.badge;
+        badge.className = 'text-base sm:text-lg font-bold ' + res.badgeClass;
+
+        document.getElementById('wishPlainBody').innerHTML = res.plain;
+        const lawBox = document.getElementById('wishLawBody');
+        lawBox.innerHTML = '<strong class="text-ink">規定與法條出處：</strong>' + res.law;
+        lawBox.classList.add('hidden');
+
+        const lawBtn = document.getElementById('toggleWishLawBtn');
+        lawBtn.setAttribute('aria-expanded', 'false');
+        const arrow = lawBtn.querySelector('.law-arrow');
+        if (arrow) arrow.textContent = '▾';
+      }
+
+      function renderFeedbackSummary() {
+        const labels = {
+          heat: '優先改善高溫與脆弱壓力較高的區',
+          people: '優先投入受影響人口較多的區',
+          factory: '優先加強大型排放源周邊的區',
+          balance: '兼顧壓力程度與人口規模'
+        };
+        const total = Object.values(state.feedbackCounts).reduce((s, v) => s + v, 0) || 1;
+        document.getElementById('feedbackTotalCount').textContent = '共 ' + total + ' 筆';
+
+        document.getElementById('feedbackSummaryBars').innerHTML = Object.keys(labels).map((k) => {
+          const count = state.feedbackCounts[k];
+          const pct = Math.round((count / total) * 100);
+          return `
+            <div class="space-y-1.5">
+              <div class="flex justify-between gap-2">
+                <span class="text-ink">${labels[k]}</span>
+                <span class="font-mono font-bold text-ink shrink-0">${count} 筆（${pct}%）</span>
+              </div>
+              <div class="w-full h-2 bg-paperDeep rounded-full overflow-hidden">
+                <div class="h-full bg-ink rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function positionTooltip(ev, svg, tooltip) {
+        const rect = svg.parentElement.getBoundingClientRect();
+        let left = ev.clientX - rect.left + 12;
+        let top = ev.clientY - rect.top - 12;
+        if (left + 260 > rect.width) left = ev.clientX - rect.left - 265;
+        if (top + 115 > rect.height) top = rect.height - 120;
+        tooltip.style.left = Math.max(6, left) + 'px';
+        tooltip.style.top = Math.max(6, top) + 'px';
+      }
+
+      function renderMethodTab() {
+        const rows = state.computed;
+        const robust = rows
+          .filter((d) => (state.mcMap.get(d.id) || 0) >= 70)
+          .sort((a, b) => (state.mcMap.get(b.id) || 0) - (state.mcMap.get(a.id) || 0))
+          .map((d) => d.name + '(' + state.mcMap.get(d.id) + '%)');
+
+        document.getElementById('mcResultBanner').textContent =
+          robust.length > 0
+            ? '1,000 次權重敏感度測試結果｜落入風險比例前 25% 機率 ≥ 70% 之穩健高壓力區：' + robust.join('、')
+            : '1,000 次權重敏感度測試結果｜目前設定下無單區達 70%，請檢視下方完整數值表。';
+
+        const svg = document.getElementById('methodScatterSvg');
+        const tooltip = document.getElementById('methodTooltip');
+        const W = 680;
+        const H = 420;
+        const pad = { top: 32, right: 28, bottom: 48, left: 58 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const rVals = rows.map((d) => d.R);
+        const minR = Math.max(0, Math.floor((Math.min(...rVals) - 6) / 5) * 5);
+        const maxR = Math.min(100, Math.ceil((Math.max(...rVals) + 6) / 5) * 5);
+        const spanR = Math.max(10, maxR - minR);
+        const xOf = (pr) => pad.left + (pr / 100) * plotW;
+        const yOf = (r) => pad.top + ((maxR - r) / spanR) * plotH;
+        const midX = xOf(50);
+        const midY = yOf(state.medianR);
+
+        const byR = [...rows].sort((a, b) => b.R - a.R);
+        const bySeq = [...rows].sort((a, b) => b.Seq - a.Seq);
+        const labelSet = new Set([
+          state.selectedId,
+          'linkou',
+          ...byR.slice(0, 5).map((x) => x.id),
+          ...byR.slice(-2).map((x) => x.id),
+          ...bySeq.slice(0, 2).map((x) => x.id)
+        ]);
+
+        let html = '';
+        html += `<rect x="${pad.left}" y="${pad.top}" width="${midX - pad.left}" height="${midY - pad.top}" fill="#EDE9DF" fill-opacity="0.55" />`;
+        html += `<rect x="${midX}" y="${pad.top}" width="${pad.left + plotW - midX}" height="${midY - pad.top}" fill="#E6DDD4" fill-opacity="0.65" />`;
+        html += `<rect x="${pad.left}" y="${midY}" width="${midX - pad.left}" height="${pad.top + plotH - midY}" fill="#FFFFFF" fill-opacity="0.7" />`;
+        html += `<rect x="${midX}" y="${midY}" width="${pad.left + plotW - midX}" height="${pad.top + plotH - midY}" fill="#F6F4EE" fill-opacity="0.85" />`;
+
+        html += `<text x="${pad.left + 10}" y="${pad.top + 20}" font-size="12.5" font-weight="700" fill="#5C5852">保底輔導區</text>`;
+        html += `<text x="${pad.left + plotW - 10}" y="${pad.top + 20}" text-anchor="end" font-size="12.5" font-weight="700" fill="#8C3B2B">雙高優先區</text>`;
+        html += `<text x="${pad.left + 10}" y="${pad.top + plotH - 12}" font-size="12.5" font-weight="700" fill="#7A756D">例行追蹤區</text>`;
+        html += `<text x="${pad.left + plotW - 10}" y="${pad.top + plotH - 12}" text-anchor="end" font-size="12.5" font-weight="700" fill="#4A5D68">節能減量區</text>`;
+
+        html += `<line x1="${midX}" y1="${pad.top}" x2="${midX}" y2="${pad.top + plotH}" stroke="#8C877E" stroke-dasharray="4 4" stroke-width="1.2" />`;
+        html += `<line x1="${pad.left}" y1="${midY}" x2="${pad.left + plotW}" y2="${midY}" stroke="#8C877E" stroke-dasharray="4 4" stroke-width="1.2" />`;
+        html += `<rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="none" stroke="#B5AFA4" stroke-width="1.2" />`;
+
+        for (let t = 0; t <= 4; t++) {
+          const xv = t * 25;
+          html += `<text x="${xOf(xv)}" y="${pad.top + plotH + 19}" text-anchor="middle" font-size="11.5" fill="#5C5852">P${xv}</text>`;
+          const yv = minR + (spanR * t) / 4;
+          html += `<text x="${pad.left - 8}" y="${yOf(yv) + 4}" text-anchor="end" font-size="11.5" fill="#5C5852">${yv.toFixed(0)}</text>`;
+        }
+
+        html += `<text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F1E1B">影響人口規模 Sₑ（百分位數，右方人數規模較大）→</text>`;
+        html += `<text x="16" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1F1E1B" transform="rotate(-90 16 ${pad.top + plotH / 2})">風險比例指數 Rᵢ（0–100）→</text>`;
+
+        rows.forEach((d) => {
+          const cx = xOf(d.seqPR);
+          const cy = yOf(d.R);
+          const isSel = d.id === state.selectedId;
+          const cl = state.kmeansMap.get(d.id);
+          const fill = state.colorMode === 'kmeans' ? cl.color : d.quadColor;
+
+          if (isSel) {
+            html += `<circle cx="${cx}" cy="${cy}" r="14" fill="${fill}" fill-opacity="0.16" stroke="${fill}" stroke-width="1.5" />`;
+          }
+          html += `<circle class="scatter-dot" data-mid="${d.id}" cx="${cx}" cy="${cy}" r="${isSel ? 8.5 : 6.5}" fill="${fill}" fill-opacity="0.92" stroke="${isSel ? '#000' : '#F6F4EE'}" stroke-width="${isSel ? 2 : 1.3}" />`;
+          if (labelSet.has(d.id)) {
+            const dx = cx > pad.left + plotW - 60 ? -11 : 11;
+            const anchor = dx < 0 ? 'end' : 'start';
+            html += `<text x="${cx + dx}" y="${cy + 4}" text-anchor="${anchor}" font-size="${isSel ? '13' : '11.5'}" font-weight="${isSel ? '700' : '500'}" fill="#1F1E1B" style="pointer-events:none;">${d.name.replace('區', '')}</text>`;
+          }
+        });
+
+        svg.innerHTML = html;
+
+        svg.querySelectorAll('.scatter-dot').forEach((dot) => {
+          const id = dot.getAttribute('data-mid');
+          const d = rows.find((x) => x.id === id);
+          dot.addEventListener('click', () => selectDistrict(id));
+          dot.addEventListener('mouseenter', (ev) => {
+            const cl = state.kmeansMap.get(id);
+            tooltip.innerHTML = `
+              <div class="font-bold text-base">${d.name}（${d.quadLabel}）</div>
+              <div class="mt-1 space-y-0.5 text-xs text-paper/85">
+                <div>Rᵢ：${d.R.toFixed(1)}（第 ${d.rRank} 名）</div>
+                <div>Sₑ：${fmtInt(d.Seq)} 人當量（第 ${d.seqRank} 名）</div>
+                <div>動態分群：${cl.tech}</div>
+                <div>敏感度前 25% 機率：${state.mcMap.get(id) || 0}%</div>
+              </div>
+            `;
+            tooltip.classList.remove('hidden');
+            positionTooltip(ev, svg, tooltip);
+          });
+          dot.addEventListener('mousemove', (ev) => positionTooltip(ev, svg, tooltip));
+          dot.addEventListener('mouseleave', () => tooltip.classList.add('hidden'));
+        });
+
+        document.getElementById('methodLegend').innerHTML = state.colorMode === 'kmeans'
+          ? `
+            <span class="font-bold text-ink">動態 K-means 分群：</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#8C3B2B]"></span>高溫老屋都會型</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#1F1E1B]"></span>排放用電偏高型</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#8A6B32]"></span>高齡社經脆弱型</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#6E6A63]"></span>相對平緩型</span>
+          `
+          : `
+            <span class="font-bold text-ink">四象限圖例：</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#8C3B2B]"></span>雙高優先區</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#8A6B32]"></span>保底輔導區</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#4A5D68]"></span>節能減量區</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#8C877E]"></span>例行追蹤區</span>
+          `;
+
+        const cur = rows.find((x) => x.id === state.selectedId) || rows[0];
+        const curCl = state.kmeansMap.get(cur.id);
+        document.getElementById('methodSelectedReadout').innerHTML = `
+          <strong>目前選取：${cur.name}</strong>（${cur.quadLabel} · ${curCl.tech}）｜
+          風險比例 Rᵢ：<span class="font-mono font-bold">${cur.R.toFixed(1)}</span>（第 ${cur.rRank} 名）｜
+          影響人口規模 Sₑ：<span class="font-mono font-bold">${fmtInt(cur.Seq)}</span> 人當量（第 ${cur.seqRank} 名）｜
+          敏感度前 25% 機率：<span class="font-mono font-bold">${state.mcMap.get(cur.id) || 0}%</span>
+        `;
+
+        let list = [...rows].sort((a, b) => b.R - a.R);
+        if (state.methodFilter === 'hasPlant') {
+          list = list.filter((d) => (d.powerPlants.length + d.mfgPlants.length) > 0);
+        } else if (state.methodFilter !== 'all') {
+          list = list.filter((d) => d.quad === state.methodFilter);
+        }
+
+        document.getElementById('methodTableBody').innerHTML = list.map((d) => {
+          const cl = state.kmeansMap.get(d.id);
+          const mc = state.mcMap.get(d.id) || 0;
+          const plantTag = d.powerPlants.length > 0
+            ? '<span class="text-xs font-normal text-alert">發電廠</span>'
+            : (d.mfgPlants.length > 0 ? '<span class="text-xs font-normal text-muted">製造業 ' + d.mfgPlants.length + ' 廠</span>' : '');
+          return `
+            <tr data-row-id="${d.id}" class="method-row cursor-pointer ${d.id === state.selectedId ? 'bg-paperDeep/80' : 'hover:bg-paper/60'}">
+              <td class="py-3 px-2 font-bold text-ink">${d.name} ${plantTag}</td>
+              <td class="py-3 px-2 text-right font-mono font-bold text-ink">${d.R.toFixed(1)}</td>
+              <td class="py-3 px-2 text-right font-mono text-ink">${fmtInt(d.Seq)}</td>
+              <td class="py-3 px-2"><span class="font-bold text-ink">${d.quadLabel}</span> · <span class="text-muted">${cl.tech}</span></td>
+              <td class="py-3 px-2 text-center font-mono ${d.validCount < d.totalScoreItems ? 'text-alert font-bold' : 'text-muted'}">${d.validCount}/${d.totalScoreItems}</td>
+              <td class="py-3 px-2 text-right font-mono ${mc >= 70 ? 'text-alert font-bold' : 'text-muted'}">${mc}%</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.method-row').forEach((tr) => {
+          tr.addEventListener('click', () => selectDistrict(tr.getAttribute('data-row-id')));
+        });
+      }
+
+      function selectDistrict(id) {
+        state.selectedId = id;
+        renderCitizenSelects();
+        renderCitizenHome();
+        renderPriorityOutcome();
+        renderMethodTab();
+      }
+
+      function refreshAllCalculations() {
+        calculateAll();
+        runMonteCarlo(1000);
+        renderDataStatusUI();
+        renderCitizenSelects();
+        renderCitizenHome();
+        renderPriority
