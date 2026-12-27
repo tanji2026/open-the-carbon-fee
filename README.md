@@ -58,7 +58,7 @@ graph TD
         EmitData[("排放與能源統計<br/>列管排放與非營業用電")]:::data
         SocioData[("居住與社福人口<br/>屋齡租屋、高齡獨居與弱勢")]:::data
         PolicyData[("預算與法規<br/>基金預算表與相關辦法")]:::data
-        FutureExt[("後續擴充預留<br/>延伸後端與全國縣市資料")]:::future
+        FutureExt[("預留後續擴充<br/>延伸後端與全國縣市資料")]:::future
     end
 
     ClimateData & EmitData & SocioData -- "1. 資料清洗、空間套疊與異常檢核" --> BaseEngine
