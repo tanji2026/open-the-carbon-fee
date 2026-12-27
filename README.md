@@ -45,14 +45,14 @@ graph TD
         Method["計算與來源<br/>方法檢驗與資料限制"]:::client
     end
 
-    subgraph Logic_Zone [核心運算與檢驗層：脫鉤雙軌設計]
+    subgraph Logic_Zone [運算層：雙軌設計]
         direction LR
         BaseEngine["預設基準運算模組<br/>固定參數與雙軸四象限"]:::logic
         RuleEngine["法規界線與預算對照模組<br/>用途核對與參與管道"]:::logic
         TestEngine["方法檢驗與敏感度試算模組<br/>門檻與權重獨立切換"]:::verify
     end
 
-    subgraph Data_Zone [資料層：政府公開資料與擴充預留]
+    subgraph Data_Zone [資料層：政府公開資料]
         direction LR
         ClimateData[("氣象與空間圖資<br/>網格高溫與行政區界")]:::data
         EmitData[("排放與能源統計<br/>列管排放與非營業用電")]:::data
@@ -65,9 +65,9 @@ graph TD
     PolicyData -- "2. 條文與預算科目整併" --> RuleEngine
     ClimateData & EmitData & SocioData -- "3. 原始指標與對照資料" --> TestEngine
 
-    BaseEngine -- "4. 穩定預設結果（不連動）" --> MyDist & Rank
+    BaseEngine -- "4. 預設結果" --> MyDist & Rank
     RuleEngine -- "5. 預算與法定界線" --> Ledger & Home
-    TestEngine -- "6. 獨立檢驗結果（僅更新方法頁）" --> Method
+    TestEngine -- "6. 檢驗結果" --> Method
     FutureExt -. "預留後續擴充" .-> Data_Zone
 ```
 
