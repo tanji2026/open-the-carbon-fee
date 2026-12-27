@@ -335,6 +335,37 @@
       }
     }
 
+    /* 手機窄螢幕精簡第五分頁名稱，讓 5 個分頁盡量保持單排不遮字 */
+    .nav-label-short {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .nav-list {
+        column-gap: 14px;
+      }
+      .tab-btn {
+        font-size: 0.94rem;
+      }
+      .tab-btn[data-tab="method"] {
+        margin-left: 0;
+      }
+      .nav-label-full {
+        display: none;
+      }
+      .nav-label-short {
+        display: inline;
+      }
+    }
+
+    html.elder-mode .nav-list {
+      column-gap: 16px;
+    }
+
+    html.elder-mode .tab-btn[data-tab="method"] {
+      margin-left: 0;
+    }
+
     /* =========================================================
        文字與排版元件
        ========================================================= */
@@ -480,9 +511,258 @@
       }
     }
 
-    .grid-quiz {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+    /* 方案一：全寬橫卡內部格線（手機與長輩模式一律退回單欄細分隔線，不疊多層框） */
+    .card-full-row {
+      border-top: 1px solid var(--border-line);
+      padding-top: 18px;
+    }
+
+    .housing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .housing-item {
+      min-width: 0;
+      padding: 12px 0;
+    }
+
+    .housing-item:first-child {
+      padding-top: 0;
+    }
+
+    .housing-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .housing-item + .housing-item {
+      border-top: 1px solid var(--border-line);
+    }
+
+    @media (min-width: 768px) {
+      html:not(.elder-mode) .housing-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+      }
+      html:not(.elder-mode) .housing-item {
+        padding: 0 20px;
+      }
+      html:not(.elder-mode) .housing-item:first-child {
+        padding-left: 0;
+      }
+      html:not(.elder-mode) .housing-item:last-child {
+        padding-right: 0;
+      }
+      html:not(.elder-mode) .housing-item + .housing-item {
+        border-top: 0;
+        border-left: 1px solid var(--border-line);
+      }
+    }
+
+    .elec-residents-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .elec-panel {
+      min-width: 0;
+    }
+
+    .residents-panel {
+      min-width: 0;
+      border-top: 1px solid var(--border-line);
+      padding-top: 16px;
+    }
+
+    @media (min-width: 768px) {
+      html:not(.elder-mode) .elec-residents-grid {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: 0;
+        align-items: start;
+      }
+      html:not(.elder-mode) .elec-panel {
+        padding-right: 22px;
+      }
+      html:not(.elder-mode) .residents-panel {
+        border-top: 0;
+        border-left: 1px solid var(--border-line);
+        padding-top: 0;
+        padding-left: 22px;
+      }
+    }
+
+    .residents-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .resident-cell {
+      min-width: 0;
+      padding: 10px 0;
+      border-top: 1px solid rgba(221, 216, 206, 0.72);
+    }
+
+    .resident-cell:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .resident-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px 12px;
+    }
+
+    @media (min-width: 640px) {
+      html:not(.elder-mode) .residents-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 20px;
+      }
+      html:not(.elder-mode) .resident-cell {
+        padding: 0;
+        border-top: 0;
+      }
+      html:not(.elder-mode) .resident-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+    }
+
+    html.elder-mode .resident-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .overlap-line {
+      grid-column: 1 / -1;
+      padding-top: 10px;
+      border-top: 1px solid rgba(221, 216, 206, 0.72);
+      font-size: var(--fs-sm);
+      color: var(--text-ink);
+      line-height: 1.55;
+    }
+
+    .income-block {
+      grid-column: 1 / -1;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-line);
+      min-width: 0;
+    }
+
+    .card-footer-meta {
+      padding-top: 10px;
+      border-top: 1px solid rgba(221, 216, 206, 0.7);
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* 去膠囊化：靜態基準與分類改用純文字與色點，不再使用圓角底色框 */
+    .plain-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 10px;
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .plain-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-ink);
+      font-weight: 700;
+    }
+
+    .plain-meta-sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+
+    .plain-bench {
+      margin-top: 4px;
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .plain-ref-note {
+      margin-top: 2px;
+      font-size: var(--fs-xs);
+      font-weight: 500;
+      color: var(--ochre);
+      line-height: 1.5;
+    }
+
+    .factory-item {
+      min-width: 0;
+      padding: 6px 0 6px 12px;
+      border-left: 2.5px solid var(--text-ink);
+      font-size: var(--fs-sm);
+      color: var(--text-ink);
+      line-height: 1.6;
+    }
+
+    .factory-item-alert {
+      border-left-color: var(--alert-rust);
+    }
+
+    /* 整合取捨與個人選區提示，避免連續疊兩個外框 */
+    .tradeoff-pair {
+      border-left: 3px solid var(--text-ink);
+      background: rgba(246, 244, 238, 0.72);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tradeoff-subrow {
+      padding-top: 10px;
+      border-top: 1px solid rgba(221, 216, 206, 0.85);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+    }
+
+    /* 方法頁進階參數收合條 */
+    .advanced-toggle-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-line);
+    }
+
+    .advanced-status-text {
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .advanced-status-text.is-modified {
+      color: var(--alert-rust);
+      font-weight: 700;
+    }
+
+    .advanced-controls-body {
+      padding-top: 14px;
+      border-top: 1px dashed var(--border-line);
     }
 
     @media (min-width: 640px) {
@@ -857,14 +1137,11 @@
 
     .bench-chip {
       display: inline-block;
-      margin-top: 6px;
-      padding: 3px 10px;
-      border-radius: var(--radius-full);
-      background: var(--bg-paper);
-      border: 1px solid var(--border-line);
+      margin-top: 4px;
       font-size: var(--fs-xs);
-      font-weight: 700;
-      color: var(--text-ink);
+      font-weight: 500;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .pill-badge {
@@ -896,21 +1173,42 @@
     .seg-group {
       display: flex;
       flex-wrap: wrap;
-      width: 100%;
+      gap: 4px;
       padding: 4px;
       border-radius: var(--radius-md);
-      border: 1px solid rgba(31, 30, 27, 0.32);
-      background: var(--bg-paper);
-      gap: 4px;
+      background: var(--bg-paper-deep);
+      border: 1px solid var(--border-line);
     }
 
     .seg-group-white {
       background: var(--bg-card);
     }
 
+    .seg-group-auto {
+      width: 100%;
+    }
+
     @media (min-width: 640px) {
       .seg-group-auto {
         width: auto;
+      }
+    }
+
+    /* 帳本時間軸：改為輕量水平分隔條，把視覺焦點還給下方兩個大數字 */
+    .timeline-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border-line);
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    @media (min-width: 640px) {
+      .timeline-strip {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 18px;
       }
     }
 
@@ -1238,25 +1536,6 @@
       border-color: var(--text-ink);
     }
 
-    /* 帳本時間軸 */
-    .timeline-strip {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 10px;
-      padding: 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-paper-deep);
-      border: 1px solid var(--border-line);
-    }
-
-    @media (min-width: 640px) {
-      .timeline-strip {
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        align-items: center;
-        gap: 16px;
-      }
-    }
-
     .timeline-arrow {
       font-weight: 700;
       color: var(--text-muted);
@@ -1419,37 +1698,39 @@
       white-space: nowrap;
     }
 
-    .data-table .col-nowrap {
-      white-space: nowrap;
-    }
-
-    .data-table .col-right {
-      text-align: right;
-    }
-
-    .method-row {
-      cursor: pointer;
-      transition: background-color 0.12s ease;
-    }
-
-    .method-row:hover {
-      background: rgba(246, 244, 238, 0.65);
-    }
-
-    .method-row.is-selected {
-      background: rgba(237, 233, 223, 0.85);
-      box-shadow: inset 4px 0 0 var(--text-ink);
+    /* 手機橫向滑動表格時固定首欄，避免行政區或資料名稱滑出畫面 */
+    @media (max-width: 720px) {
+      .data-table th:first-child,
+      .data-table td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--bg-card);
+        box-shadow: 1px 0 0 var(--border-line);
+        max-width: 9.2rem;
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
+      .data-table tbody tr.method-row.is-selected td:first-child {
+        background: #EFECE5;
+      }
     }
 
     .filter-btn {
       min-height: 36px;
-      padding: 6px 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(31, 30, 27, 0.32);
-      background: var(--bg-paper);
-      color: var(--text-ink);
-      font-size: var(--fs-sm);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: var(--fs-xs);
       font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-ink);
+      border-color: var(--text-ink);
     }
 
     .filter-btn.is-active {
@@ -1459,36 +1740,35 @@
       font-weight: 700;
     }
 
-    /* 頁尾（依指示移除更新基準日，僅留參賽與版權宣告） */
+    .col-right {
+      text-align: right;
+    }
+
+    .col-nowrap {
+      white-space: nowrap;
+    }
+
+    tr.method-row {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+
+    tr.method-row:hover {
+      background: rgba(246, 244, 238, 0.72);
+    }
+
+    tr.method-row.is-selected {
+      background: rgba(237, 233, 223, 0.85);
+      box-shadow: inset 3px 0 0 var(--text-ink);
+    }
+
     .site-footer {
       border-top: 1px solid var(--border-line);
-      background: var(--bg-paper);
-      margin-top: 40px;
-      padding: 28px 0 40px;
+      background: var(--bg-paper-deep);
+      padding: 24px 0 36px;
       font-size: var(--fs-xs);
       color: var(--text-muted);
-      line-height: 1.75;
-    }
-
-    /* 彈窗與輕提示 */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(31, 30, 27, 0.52);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .modal-backdrop {
-        align-items: center;
-        padding: 20px;
-      }
+      line-height: 1.7;
     }
 
     .modal-panel {
@@ -1499,13 +1779,36 @@
       background: var(--bg-card);
       border: 1px solid var(--border-line);
       border-radius: var(--radius-lg);
-      padding: 24px;
+      padding: 20px 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+      .modal-panel {
+        padding: 24px 28px;
+      }
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(31, 30, 27, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px 12px max(12px, env(safe-area-inset-bottom));
     }
 
     .toast-box {
       position: fixed;
       left: 50%;
-      bottom: 20px;
+      bottom: max(20px, env(safe-area-inset-bottom));
       z-index: 60;
       transform: translate(-50%, 10px);
       opacity: 0;
@@ -1650,15 +1953,17 @@
       </button>
     </div>
   </div>
-
-  <!-- 黏頂主要導覽列（手機允許自動換成兩排，確保每個分頁都看得見） -->
+  <!-- 黏頂主要導覽列（手機窄螢幕精簡第五分頁文字，避免擠成多排吃掉閱讀高度） -->
   <nav class="sticky-nav-bar" aria-label="網站主要分頁">
     <div class="container nav-list">
       <button type="button" data-tab="intro" class="tab-btn is-active" aria-current="page">首頁</button>
       <button type="button" data-tab="home" class="tab-btn">查我家</button>
       <button type="button" data-tab="ledger" class="tab-btn">看帳本</button>
       <button type="button" data-tab="next" class="tab-btn">排順序</button>
-      <button type="button" data-tab="method" class="tab-btn">計算方法與資料來源</button>
+      <button type="button" data-tab="method" class="tab-btn" aria-label="計算方法與資料來源">
+        <span class="nav-label-full">計算方法與資料來源</span>
+        <span class="nav-label-short">方法與來源</span>
+      </button>
     </div>
   </nav>
 
@@ -1750,7 +2055,7 @@
             </ul>
             <div class="collapse-bottom-row">
               <button type="button" class="inline-link-btn collapse-bottom-btn" data-collapse-target="introJustTransitionBox">
-                <span class="link-text">收合這段說明</span>
+                <span class="link-text">收合</span>
                 <span class="law-arrow" aria-hidden="true">▴</span>
               </button>
             </div>
@@ -1839,61 +2144,69 @@
             <p id="cardHeatNote" class="small-text muted-text">全市第 -- 高｜依 2020–2024 年資料平均</p>
           </div>
 
-          <!-- 02 區內列管大廠 -->
+          <!-- 02 區內列管大廠（補充說明改為按需展開，讓 01 與 02 視覺高度平衡） -->
           <div class="stat-card stack-xs">
             <div class="eyebrow">02 · 區內有無列管大廠（2025 年）</div>
             <div id="cardFactoryHeadline" class="sub-title"></div>
-            <div id="cardFactoryBreakdown" class="small-text ink-text stack-xs"></div>
+            <div id="cardFactoryBreakdown" class="stack-xs"></div>
             <p id="cardFactoryNote" class="small-text muted-text"></p>
-          </div>
-
-          <!-- 03 老屋與租屋 -->
-          <div class="stat-card stack-sm">
-            <div class="flex-between-wrap">
-              <span class="eyebrow">03 · 老屋與租屋狀況</span>
-              <button type="button" class="inline-link-btn toggle-law-btn" data-target="houseYearNote" data-open-label="看年份說明" data-close-label="收合年份說明" aria-expanded="false">
-                <span class="link-text">看年份說明</span>
+            <div>
+              <button id="factoryExplainToggle" type="button" class="inline-link-btn toggle-law-btn hidden" data-target="factoryExplainBox" data-open-label="什麼是直接排放與外購電力？" data-close-label="收合" aria-expanded="false">
+                <span class="link-text">什麼是直接排放與外購電力？</span>
                 <span class="law-arrow" aria-hidden="true">▾</span>
               </button>
-            </div>
-            <div class="grid-house-stats elder-one-col">
-              <div>
-                <div class="small-text muted-text">30 年以上老屋</div>
-                <div id="cardOldHouse" class="metric-mid">--</div>
-                <span id="cardOldHouseBench" class="bench-chip tabular"></span>
-              </div>
-              <div>
-                <div class="small-text muted-text">住宅租用率</div>
-                <div id="cardRentRate" class="metric-mid">--%</div>
-                <span id="cardRentRateBench" class="bench-chip tabular"></span>
-              </div>
-            </div>
-            <p id="cardOwnRateLine" class="small-text muted-text"></p>
-            <div id="cardRentBurdenBox" class="small-text ink-text border-top-soft"></div>
-            <div id="houseYearNote" class="disclosure-body hidden">
-              老屋比率來自 2026 年第 3 季房屋稅籍資料；租用率與自有率來自十年一次的人口及住宅普查（2020 年 11 月）。租用率不含配住與借住；狹義自有率只計登記在同住家人名下的住宅，非同住親屬擁有的部分另列說明、不算租屋。租金統計截至 2026 年 3 月 31 日，以「整戶(層)、屋齡 30 年以上」作背景參考，未納入區域壓力排名。
+              <div id="factoryExplainBox" class="disclosure-body hidden"></div>
             </div>
           </div>
+        </div>
 
-          <!-- 04 用電與居民 -->
-          <div class="stat-card stack-sm">
-            <div class="eyebrow">04 · 用電與居民狀況</div>
-            <div class="stack-xs">
-              <div class="small-text muted-text">住宅與非營業場所平均年用電（不含營業用商店、高壓與特高壓工業）</div>
-              <div class="flex-center-wrap" style="align-items:baseline;">
-                <span id="cardElectricity" class="metric-mid">--</span>
-                <span class="small-text ink-text">度／用戶（2025 年）</span>
-              </div>
-              <div><span id="cardElecBench" class="bench-chip tabular"></span></div>
-              <p class="xs-text muted-text">這是平均每個電表（含空屋與分表）的用電量，不是實際住戶數，適合拿來跟其他區比高低。</p>
+        <!-- 03 老屋與租屋（方案一：橫跨雙欄、去膠囊化、移除重複年份說明段） -->
+        <div class="card-full-row stack-sm">
+          <div class="eyebrow">03 · 老屋與租屋狀況</div>
+          <div class="housing-grid">
+            <div class="housing-item">
+              <div class="small-text muted-text">30 年以上老屋</div>
+              <div id="cardOldHouse" class="metric-mid tabular">--</div>
+              <p id="cardOldHouseBench" class="plain-bench"></p>
             </div>
-            <div class="stack-sm">
-              <p class="callout-box callout-alert small-text ink-text">
-                同一位居民可能同時符合高齡、獨居或社福身分，下列人數各自獨立統計、不可直接相加。
-              </p>
-              <div id="cardResidentsList" class="grid-house-stats elder-one-col small-text"></div>
+            <div class="housing-item">
+              <div class="small-text muted-text">住宅租用率</div>
+              <div id="cardRentRate" class="metric-mid tabular">--%</div>
+              <p id="cardRentRateBench" class="plain-bench"></p>
+            </div>
+            <div class="housing-item">
+              <div class="small-text muted-text">老屋整戶月租中位數</div>
+              <div id="cardRentMedian" class="metric-mid tabular">--</div>
+              <p id="cardRentMeta" class="plain-bench"></p>
+              <p id="cardRentTag" class="plain-ref-note">僅供參考 · 未納入排名</p>
             </div>
           </div>
+          <p id="cardOwnRateLine" class="small-text muted-text"></p>
+          <p class="card-footer-meta">
+            資料時間：老屋 2026 年第 3 季、租用與自有 2020 年、租金 2026 年 3 月。定義與限制見 <button type="button" data-jump-tab="method" data-jump-target="sourceTableSection" class="inline-jump-link">計算方法與資料來源</button>。
+          </p>
+        </div>
+
+        <!-- 04 用電與居民（方案一：橫跨雙欄、去膠囊化、單行防誤讀提醒） -->
+        <div class="card-full-row stack-sm">
+          <div class="eyebrow">04 · 用電與居民狀況</div>
+          <div class="elec-residents-grid">
+            <div class="elec-panel stack-xs">
+              <div class="small-text muted-text">表燈非營業平均年用電</div>
+              <div class="flex-center-wrap" style="align-items:baseline; gap:6px;">
+                <span id="cardElectricity" class="metric-mid tabular">--</span>
+                <span class="small-text ink-text">度／用戶</span>
+              </div>
+              <p id="cardElecBench" class="plain-bench"></p>
+              <p class="xs-text muted-text">不含營業商店、高壓與特高壓工業；為平均每個電表（含空屋與分表）用電量，適合跨區比較。</p>
+            </div>
+            <div class="residents-panel">
+              <div id="cardResidentsList" class="residents-grid small-text"></div>
+            </div>
+          </div>
+          <p class="card-footer-meta">
+            資料時間：用電 2025 年、人口 2026 年 11 月、獨居 2026 年第 1 季、中低收與低收 2026 年第 3 季、所得 2023 年度。
+          </p>
         </div>
       </div>
 
@@ -2062,7 +2375,7 @@
               <p class="xs-text muted-text">（註：2025 年度「冷卻行動示範運行補助計畫」屬前瞻基礎建設計畫特別預算，且已於 2025 年 7 月 31 日截止，兩年度補助項目與經費來源不同。）</p>
               <div class="collapse-bottom-row">
                 <button type="button" class="inline-link-btn collapse-bottom-btn" data-collapse-target="coolingDetailBox">
-                  <span class="link-text">收合這段補助說明</span>
+                  <span class="link-text">收合</span>
                   <span class="law-arrow" aria-hidden="true">▴</span>
                 </button>
               </div>
@@ -2132,7 +2445,7 @@
               </div>
               <div class="collapse-bottom-row">
                 <button type="button" class="inline-link-btn collapse-bottom-btn" data-collapse-target="accWhoPaid">
-                  <span class="link-text">收合這段內容</span>
+                  <span class="link-text">收合</span>
                   <span class="law-arrow" aria-hidden="true">▴</span>
                 </button>
               </div>
@@ -2198,7 +2511,7 @@
 
               <div class="collapse-bottom-row">
                 <button type="button" class="inline-link-btn collapse-bottom-btn" data-collapse-target="accAbroad">
-                  <span class="link-text">收合這段內容</span>
+                  <span class="link-text">收合</span>
                   <span class="law-arrow" aria-hidden="true">▴</span>
                 </button>
               </div>
@@ -2235,7 +2548,7 @@
               <p class="xs-text muted-text">另 18.84% 曾經常／總是遲繳能源費用或遭斷水電瓦斯；64.22% 勉強或難以負擔冷氣費用。資料來源：國發會委託、臺大風險中心與台灣世界展望會及台灣發展研究學會 2025 年 4 月 9 日發布之《2025 淨零公正轉型 × 台灣能源公平調查》。</p>
               <div class="collapse-bottom-row">
                 <button type="button" class="inline-link-btn collapse-bottom-btn" data-collapse-target="accSurvey">
-                  <span class="link-text">收合這段內容</span>
+                  <span class="link-text">收合</span>
                   <span class="law-arrow" aria-hidden="true">▴</span>
                 </button>
               </div>
@@ -2292,13 +2605,15 @@
           </button>
         </div>
 
-        <div id="priorityTradeoffBox" class="callout-box small-text ink-text"></div>
-
-        <div class="callout-box flex-between-wrap small-text" style="background:rgba(237,233,223,0.55); align-items:center;">
-          <div id="priorityMyDistrictText" class="ink-text"></div>
-          <button type="button" id="jumpBackMyDistrictBtn" class="inline-link-btn shrink-0">
-            <span class="link-text">回「查我家」查看</span>
-          </button>
+        <!-- 合併取捨說明與個人行政區名次，減少連續外框干擾 -->
+        <div class="tradeoff-pair small-text">
+          <div id="priorityTradeoffBox" class="ink-text"></div>
+          <div class="tradeoff-subrow">
+            <div id="priorityMyDistrictText" class="ink-text"></div>
+            <button type="button" id="jumpBackMyDistrictBtn" class="inline-link-btn shrink-0">
+              <span class="link-text">回「查我家」查看</span>
+            </button>
+          </div>
         </div>
 
         <div class="border-top-line grid-2 elder-one-col">
@@ -2357,27 +2672,32 @@
     <!-- ==================== 分頁五：計算方法與資料來源 ==================== -->
     <section id="panel-method" class="tab-panel hidden stack-lg">
       <div class="stack-xs">
-        <div class="eyebrow">公式、檢驗與公開資料清單</div>
         <h2 class="page-title">計算方法與資料來源</h2>
         <p class="body-text">
-          這頁公開所有指標怎麼算、各資料來自哪個政府機關與年份，方便評審與想深入查核的讀者檢驗。你可以拖曳下方滑桿改變權重，或切換指標與計算方式，看看 29 個行政區的排序穩不穩定。
+          這裡公開所有指標來源、計算公式、標準化規則與隨機權重模擬結果。此頁的任何切換只會即時更新本頁圖表與數值表，<strong class="ink-text">不會連動或改變「查我家」與「排順序」的預設結果</strong>。
         </p>
       </div>
 
-      <!-- 複合指標架構與互動散佈圖 -->
-      <div class="card stack-lg">
-        <div class="flex-align-end">
-          <div class="stack-xs">
-            <h3 class="section-title">複合指標架構：相對壓力指數（Rᵢ）與壓力加權人口規模（Sₑ）</h3>
-            <p class="small-text muted-text">預設等權（高溫／排放用電各 50%、居住／人口社經各 50%），採百分位數 PR 與幾何平均 √(E × V) 計算。</p>
-          </div>
-          <div class="flex-center-wrap shrink-0">
-            <button id="runMcBtn" type="button" class="btn-primary btn-sm">重跑 1,000 次模擬</button>
-            <button id="resetFormulaBtn" type="button" class="btn-outline btn-sm">恢復等權預設</button>
+      <div class="card stack-md">
+        <div class="flex-between-wrap" style="align-items:center;">
+          <h3 class="section-title">參數設定與敏感度檢驗</h3>
+          <div class="flex-center-wrap">
+            <button id="runMcBtn" type="button" class="btn-outline btn-sm">重跑 1,000 次模擬</button>
+            <button id="resetFormulaBtn" type="button" class="btn-outline btn-sm">恢復預設</button>
           </div>
         </div>
 
+        <!-- 核心三項設定常駐顯示，次要範圍與權重滑桿改為展開式，避免手機上推走散佈圖 -->
         <div class="grid-controls elder-one-col">
+          <div class="stack-xs">
+            <div class="small-text ink-text" style="font-weight:700;">高溫暴露 H 指標</div>
+            <div class="seg-group">
+              <button type="button" data-hmetric="h35" class="hmetric-btn seg-btn is-active" aria-pressed="true">≥35°C（預設）</button>
+              <button type="button" data-hmetric="h36" class="hmetric-btn seg-btn" aria-pressed="false">≥36°C</button>
+            </div>
+            <div class="xs-text muted-text">預設採 ≥35°C，避免 ≥36°C 時多區歸零並列而壓縮 PR 排序差異；切換至 ≥36°C 可檢驗排名是否變動。</div>
+          </div>
+
           <div class="stack-xs">
             <div class="small-text ink-text" style="font-weight:700;">標準化方法</div>
             <div class="seg-group">
@@ -2395,56 +2715,59 @@
             </div>
             <div class="xs-text muted-text">幾何平均強調環境與脆弱兩軸都高才得高分。</div>
           </div>
-
-          <div class="stack-xs">
-            <div class="small-text ink-text" style="font-weight:700;">散佈圖區名標籤</div>
-            <div class="seg-group">
-              <button type="button" data-labels="key" class="label-btn seg-btn is-active" aria-pressed="true">重點區名</button>
-              <button type="button" data-labels="off" class="label-btn seg-btn" aria-pressed="false">隱藏標籤</button>
-            </div>
-            <div class="xs-text muted-text">點選任一圓點即可在下方檢視數值。</div>
-          </div>
-
-          <div class="stack-xs">
-            <div class="small-text ink-text" style="font-weight:700;">高溫暴露 H 指標</div>
-            <div class="seg-group">
-              <button type="button" data-hmetric="h35" class="hmetric-btn seg-btn is-active" aria-pressed="true">≥35°C（預設）</button>
-              <button type="button" data-hmetric="h36" class="hmetric-btn seg-btn" aria-pressed="false">≥36°C</button>
-            </div>
-            <div class="xs-text muted-text">預設採 ≥35°C，避免 ≥36°C 時多區歸零並列而壓縮 PR 排序差異；切換至 ≥36°C 可檢驗改用較嚴格的高溫門檻時，排名是否出現變動。</div>
-          </div>
-
-          <div class="stack-xs">
-            <div class="small-text ink-text" style="font-weight:700;">大廠直接排放 p1 範圍</div>
-            <div class="seg-group">
-              <button type="button" data-p1scope="all" class="p1scope-btn seg-btn is-active" aria-pressed="true">含電廠(8區)</button>
-              <button type="button" data-p1scope="mfg" class="p1scope-btn seg-btn" aria-pressed="false">僅製造(6區)</button>
-            </div>
-          </div>
-
-          <div class="stack-xs">
-            <div class="small-text ink-text" style="font-weight:700;">弱勢戶 d3 採計項目</div>
-            <div class="seg-group">
-              <button type="button" data-d3mode="mid" class="d3mode-btn seg-btn is-active" aria-pressed="true">中低收 1.1.6</button>
-              <button type="button" data-d3mode="low" class="d3mode-btn seg-btn" aria-pressed="false">低收 1.1.2</button>
-            </div>
-          </div>
         </div>
 
-        <div class="grid-2 elder-one-col small-text">
-          <div class="stack-xs">
-            <div class="flex-between-wrap">
-              <span class="ink-text" style="font-weight:700;">環境暴露 E 權重配比</span>
-              <span id="wHLabel" class="mono-num ink-text" style="font-weight:700;">高溫 50%｜排放與用電 50%</span>
+        <div class="advanced-toggle-bar">
+          <button id="toggleAdvancedMethodBtn" type="button" class="inline-link-btn toggle-law-btn" data-target="advancedMethodPanel" data-open-label="展開進階權重、範圍與標籤設定" data-close-label="收合" aria-expanded="false">
+            <span class="link-text">展開進階權重、範圍與標籤設定</span>
+            <span class="law-arrow" aria-hidden="true">▾</span>
+          </button>
+          <span id="advancedStatusText" class="advanced-status-text">目前：含電廠(8區) · 中低收 1.1.6 · 等權 50/50</span>
+        </div>
+
+        <div id="advancedMethodPanel" class="advanced-controls-body hidden stack-md">
+          <div class="grid-controls elder-one-col">
+            <div class="stack-xs">
+              <div class="small-text ink-text" style="font-weight:700;">大廠直接排放 p1 範圍</div>
+              <div class="seg-group">
+                <button type="button" data-p1scope="all" class="p1scope-btn seg-btn is-active" aria-pressed="true">含電廠(8區)</button>
+                <button type="button" data-p1scope="mfg" class="p1scope-btn seg-btn" aria-pressed="false">僅製造(6區)</button>
+              </div>
             </div>
-            <input id="wHSlider" class="range-control" type="range" min="20" max="85" step="5" value="50" aria-label="調整環境暴露中各項權重" />
+
+            <div class="stack-xs">
+              <div class="small-text ink-text" style="font-weight:700;">弱勢戶 d3 採計項目</div>
+              <div class="seg-group">
+                <button type="button" data-d3mode="mid" class="d3mode-btn seg-btn is-active" aria-pressed="true">中低收 1.1.6</button>
+                <button type="button" data-d3mode="low" class="d3mode-btn seg-btn" aria-pressed="false">低收 1.1.2</button>
+              </div>
+            </div>
+
+            <div class="stack-xs">
+              <div class="small-text ink-text" style="font-weight:700;">散佈圖區名標籤</div>
+              <div class="seg-group">
+                <button type="button" data-labels="key" class="label-btn seg-btn is-active" aria-pressed="true">重點區名</button>
+                <button type="button" data-labels="off" class="label-btn seg-btn" aria-pressed="false">隱藏標籤</button>
+              </div>
+              <div class="xs-text muted-text">點選任一圓點即可在下方檢視數值。</div>
+            </div>
           </div>
-          <div class="stack-xs">
-            <div class="flex-between-wrap">
-              <span class="ink-text" style="font-weight:700;">居住社經 V 權重配比</span>
-              <span id="wBLabel" class="mono-num ink-text" style="font-weight:700;">居住條件 50%｜人口社經 50%</span>
+
+          <div class="grid-2 elder-one-col small-text">
+            <div class="stack-xs">
+              <div class="flex-between-wrap">
+                <span class="ink-text" style="font-weight:700;">環境暴露 E 權重配比</span>
+                <span id="wHLabel" class="mono-num ink-text" style="font-weight:700;">高溫 50%｜排放與用電 50%</span>
+              </div>
+              <input id="wHSlider" class="range-control" type="range" min="20" max="85" step="5" value="50" aria-label="調整環境暴露中各項權重" />
             </div>
-            <input id="wBSlider" class="range-control" type="range" min="20" max="80" step="5" value="50" aria-label="調整居住社經中各項權重" />
+            <div class="stack-xs">
+              <div class="flex-between-wrap">
+                <span class="ink-text" style="font-weight:700;">居住社經 V 權重配比</span>
+                <span id="wBLabel" class="mono-num ink-text" style="font-weight:700;">居住條件 50%｜人口社經 50%</span>
+              </div>
+              <input id="wBSlider" class="range-control" type="range" min="20" max="80" step="5" value="50" aria-label="調整居住社經中各項權重" />
+            </div>
           </div>
         </div>
 
@@ -2497,8 +2820,8 @@
         </div>
       </div>
 
-      <!-- 公開資料集與限制清單表格 -->
-      <div class="card stack-md">
+      <!-- 公開資料集與限制清單表格（供「查我家」卡片 03 直接跳轉查核） -->
+      <div id="sourceTableSection" class="card stack-md scroll-target">
         <h3 class="section-title">政府公開資料集與處理方式總表</h3>
         <p class="mobile-hint mobile-hint-table">提示：表格可左右滑動查看全部欄位。</p>
         <div class="table-wrap">
@@ -2546,14 +2869,14 @@
                 <td class="col-nowrap">2020 年 11 月</td>
                 <td>主計總處人口及住宅普查表 34</td>
                 <td class="col-nowrap ink-text" style="font-weight:700;">納入 B (b2)</td>
-                <td>十年一次普查；租用率不含配住與借住；狹義自有率另註非同住親屬擁有比例。</td>
+                <td>十年一次普查；租用率不含配住與借住；狹義自有率只計登記在同住家人名下的住宅，非同住親屬擁有的部分另列說明、不算租屋。</td>
               </tr>
               <tr>
                 <td class="col-nowrap ink-text" style="font-weight:700;">租金四分位數</td>
                 <td class="col-nowrap">2026 年 3 月</td>
                 <td>內政部表一（<span class="code-tag">11503</span>）</td>
                 <td class="col-nowrap muted-text">僅背景展示</td>
-                <td>鎖定「整戶(層) × 30 年以上」僅 22 區達揭露門檻（貢寮全區 52 筆細分未滿 40 筆），且月租與所得正相關 0.77，不納入算分。</td>
+                <td>截至 2026 年 3 月 31 日，鎖定「整戶(層) × 30 年以上」僅 22 區達揭露門檻（貢寮全區 52 筆細分未滿 40 筆），且月租與所得正相關 0.77，未納入區域壓力排名。</td>
               </tr>
               <tr>
                 <td class="col-nowrap ink-text" style="font-weight:700;">村里單歲人口</td>
@@ -3340,8 +3663,8 @@
         state.mcMap = computeMonteCarloMap(state, iterations, state.mcSeed);
       }
 
-      // 分頁切換（使用 classList 與 aria-current 確保狀態同步）
-      function switchTab(tabName) {
+      // 分頁切換（支援選填 targetId，可跳轉後直接捲動至對應區塊）
+      function switchTab(tabName, targetId) {
         state.activeTab = tabName;
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           const active = btn.getAttribute('data-tab') === tabName;
@@ -3355,7 +3678,18 @@
         document.querySelectorAll('.tab-panel').forEach((panel) => {
           panel.classList.toggle('hidden', panel.id !== 'panel-' + tabName);
         });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (targetId) {
+          requestAnimationFrame(() => {
+            const el = document.getElementById(targetId);
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
 
       // 分段控制按鈕啟用樣式切換（取代容易失效的字串 replace）
@@ -3410,13 +3744,17 @@
         const relMid = d.R > state.defaultMedianR ? '高於全市中位數' : d.R < state.defaultMedianR ? '低於全市中位數' : '與全市中位數相當';
 
         document.getElementById('citizenDistrictName').textContent = d.name;
-        document.getElementById('citizenBadgeLine').innerHTML =
-          '<span class="pill-badge tabular">全市綜合壓力第 ' + d.rRank + ' 名（前 ' + pctR + '% · ' + relMid + '）</span>' +
-          '<span class="pill-badge">' + d.quadLabel + '</span>';
+        // 去膠囊化：改用純文字與色點顯示全市名次與象限分類
+        const badgeLine = document.getElementById('citizenBadgeLine');
+        badgeLine.className = 'plain-meta-line';
+        badgeLine.innerHTML =
+          '<span class="tabular">全市綜合壓力 <strong class="ink-text">第 ' + d.rRank + ' 名</strong>（前 ' + pctR + '% · ' + relMid + '）</span>' +
+          '<span class="plain-meta-sep" aria-hidden="true">｜</span>' +
+          '<span class="plain-meta-item"><span class="legend-dot" style="background:' + d.quadColor + ';" aria-hidden="true"></span>' + d.quadLabel + '</span>';
         document.getElementById('citizenTypeExplain').textContent = d.quadShortExplain;
         document.getElementById('citizenVerdictText').textContent = d.citizenVerdict;
 
-        // 區內異質性提醒（僅保留屋齡雙峰，已移除 2024 單年網格溫差警示）
+        // 區內異質性提醒（僅保留屋齡雙峰）
         const hetBox = document.getElementById('citizenHeterogeneityBox');
         const hetMsgs = [];
         if (d.b1 >= 35 && d.new20 >= 30) {
@@ -3456,81 +3794,111 @@
         document.getElementById('cardHeatDays').textContent = fmtHeatDaysPlain(d.h35);
         document.getElementById('cardHeatNote').textContent = '全市第 ' + bmH.rankMap.get(d.id) + ' 高｜依 2020–2024 年資料平均';
 
-        // 02 區內列管大廠（補白話說明直接 vs 外購電間接排放與門檻差異）
+        // 02 區內列管大廠（清單精簡為細左線，長段排放說明按需展開）
         const facHead = document.getElementById('cardFactoryHeadline');
         const facBreak = document.getElementById('cardFactoryBreakdown');
         const facNote = document.getElementById('cardFactoryNote');
+        const facToggle = document.getElementById('factoryExplainToggle');
+        const facExplainBox = document.getElementById('factoryExplainBox');
         const totalPlants = d.powerPlants.length + d.mfgPlants.length;
 
         if (totalPlants === 0) {
           facHead.textContent = '區內無列管大型排放源';
           facBreak.innerHTML = '';
           facNote.textContent = '一般住家、商店與汽機車仍會產生排碳，只是本區沒有列入 2025 年應盤查登錄清冊的大工廠或電廠。';
+          if (facToggle) facToggle.classList.add('hidden');
+          if (facExplainBox) {
+            setDisclosureOpen(facToggle, facExplainBox, false);
+            facExplainBox.textContent = '';
+          }
         } else {
           facHead.textContent = '區內列管共 ' + totalPlants + ' 處（發電廠 ' + d.powerPlants.length + ' 座、製造業 ' + d.mfgPlants.length + ' 廠）';
           const parts = [];
           if (d.powerPlants.length > 0) {
             const names = d.powerPlants.map((x) => x.name + '（直接排放 ' + fmtInt(x.tot1) + ' 公噸）').join('；');
-            parts.push('<div class="callout-box callout-alert"><strong class="ink-text">發電廠（電力供應業）：</strong>' + names + '</div>');
+            parts.push('<div class="factory-item factory-item-alert"><strong class="ink-text">發電廠：</strong>' + names + '</div>');
           }
           if (d.mfgPlants.length > 0) {
             const names = d.mfgPlants.map((x) => x.name + '（直接排放 ' + fmtInt(x.tot1) + ' 公噸）').join('；');
-            parts.push('<div class="callout-box"><strong class="ink-text">製造業：</strong>' + names + '</div>');
+            parts.push('<div class="factory-item"><strong class="ink-text">製造業：</strong>' + names + '</div>');
           }
           facBreak.innerHTML = parts.join('');
-          facNote.textContent =
-            '白話說明：「直接排放」是指廠內燒燃料或製程產生的排碳；另計之「外購電力間接排放」（' + fmtInt(d.tot2) + ' 公噸）則是買電使用、已在發電端算過的排碳。環境部盤查門檻看的是兩項合計，所以單看直接排放可能低於 2.5 萬公噸，且列入清冊不等於實際繳費廠；政府依法不公開單廠實繳碳費。';
+          facNote.textContent = '盤查門檻含外購電力間接排放；政府依法不公開單廠實繳碳費。';
+          if (facExplainBox) {
+            facExplainBox.textContent = '「直接排放」是指廠內燒燃料或製程產生的排碳；另計之「外購電力間接排放」（' + fmtInt(d.tot2) + ' 公噸）則是買電使用、已在發電端算過的排碳。環境部盤查門檻看的是兩項合計，所以單看直接排放可能低於 2.5 萬公噸，且列入清冊不等於實際繳費廠。';
+            setDisclosureOpen(facToggle, facExplainBox, false);
+          }
+          if (facToggle) facToggle.classList.remove('hidden');
         }
 
-        // 03 老屋與租屋 + 全市基準
+        // 03 老屋與租屋（方案一三欄純文字，移除重複段落與膠囊）
         const bmOld = state.defaultBenchmarks.oldHouse;
         const bmRent = state.defaultBenchmarks.rentRate;
         document.getElementById('cardOldHouse').textContent = d.b1.toFixed(1) + '%';
-        document.getElementById('cardOldHouseBench').textContent = '全市第 ' + bmOld.rankMap.get(d.id) + ' 高｜中位數 ' + bmOld.median.toFixed(1) + '%';
+        document.getElementById('cardOldHouseBench').textContent = '全市第 ' + bmOld.rankMap.get(d.id) + ' 高 · 中位數 ' + bmOld.median.toFixed(1) + '%';
         document.getElementById('cardRentRate').textContent = d.b2Val.toFixed(1) + '%';
-        document.getElementById('cardRentRateBench').textContent = '全市第 ' + bmRent.rankMap.get(d.id) + ' 高｜中位數 ' + bmRent.median.toFixed(1) + '%';
+        document.getElementById('cardRentRateBench').textContent = '全市第 ' + bmRent.rankMap.get(d.id) + ' 高 · 中位數 ' + bmRent.median.toFixed(1) + '%';
+
+        const rentMedEl = document.getElementById('cardRentMedian');
+        const rentMetaEl = document.getElementById('cardRentMeta');
+        if (d.rentO30P50 !== null) {
+          rentMedEl.className = 'metric-mid tabular';
+          rentMedEl.textContent = fmtInt(d.rentO30P50) + ' 元';
+          rentMetaEl.textContent = '常見 ' + fmtInt(d.rentO30P25) + '～' + fmtInt(d.rentO30P75) + ' 元（' + fmtInt(d.rentO30N) + ' 筆）';
+        } else if (d.rentAllN !== null) {
+          rentMedEl.className = 'sub-title';
+          rentMedEl.textContent = '未單獨揭露';
+          rentMetaEl.textContent = '全型態 ' + fmtInt(d.rentAllN) + ' 筆（中位數 ' + fmtInt(d.rentAllP50) + ' 元），細分老屋整戶未滿 40 筆';
+        } else {
+          rentMedEl.className = 'sub-title';
+          rentMedEl.textContent = '未揭露';
+          rentMetaEl.textContent = '有效租約未滿 40 筆';
+        }
+
         document.getElementById('cardOwnRateLine').textContent =
           '平均屋齡 ' + d.avgHouseAge.toFixed(1) + ' 歲｜20 年以下新屋 ' + d.new20.toFixed(1) + '%｜住家登記在同住家人名下 ' + d.ownNarrow.toFixed(1) + '%（另有 ' + d.ownKin.toFixed(1) + '% 登記在非同住親屬名下，不算租屋）';
 
-        const rentBox = document.getElementById('cardRentBurdenBox');
-        if (d.rentO30P50 !== null) {
-          rentBox.innerHTML = '老屋整戶月租中位數參考：<strong class="tabular">' + fmtInt(d.rentO30P50) + ' 元</strong>（常見區間 ' + fmtInt(d.rentO30P25) + '～' + fmtInt(d.rentO30P75) + ' 元，有效租約 ' + fmtInt(d.rentO30N) + ' 筆）。';
-        } else if (d.rentAllN !== null) {
-          rentBox.innerHTML = '全區有效租約共 <strong class="tabular">' + fmtInt(d.rentAllN) + ' 筆</strong>（各型態中位數 ' + fmtInt(d.rentAllP50) + ' 元），細分至屋齡 30 年以上整戶(層)後樣本未滿 40 筆，未單獨揭露。';
-        } else {
-          rentBox.innerHTML = '本區有效租約未滿 40 筆，未揭露月租統計。';
-        }
-
-        // 04 用電與居民 + 全市基準
+        // 04 用電與居民（方案一左用電、右居民結構，無年份膠囊與重框）
         const bmElec = state.defaultBenchmarks.elec;
         document.getElementById('cardElectricity').textContent = fmtInt(d.p2);
-        document.getElementById('cardElecBench').textContent = '全市第 ' + bmElec.rankMap.get(d.id) + ' 高｜中位數 ' + fmtInt(bmElec.median) + ' 度／用戶';
+        document.getElementById('cardElecBench').textContent = '全市第 ' + bmElec.rankMap.get(d.id) + ' 高 · 中位數 ' + fmtInt(bmElec.median) + ' 度／用戶';
 
         document.getElementById('cardResidentsList').innerHTML =
-          '<div>' +
-            '<div class="muted-text">65 歲以上長輩比例（2026 年 11 月）</div>' +
-            '<div class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + d.d1Val.toFixed(1) + '%</div>' +
+          '<div class="resident-cell">' +
+            '<div class="resident-head">' +
+              '<span class="muted-text">65 歲以上長輩比例</span>' +
+              '<span class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + d.d1Val.toFixed(1) + '%</span>' +
+            '</div>' +
             '<div class="xs-text muted-text">全區設籍 ' + fmtInt(d.pop) + ' 人</div>' +
           '</div>' +
-          '<div>' +
-            '<div class="muted-text">列冊獨居長輩（2026 年第 1 季）</div>' +
-            '<div class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + fmtInt(d.elaQ1) + ' 人</div>' +
+          '<div class="resident-cell">' +
+            '<div class="resident-head">' +
+              '<span class="muted-text">列冊獨居長輩</span>' +
+              '<span class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + fmtInt(d.elaQ1) + ' 人</span>' +
+            '</div>' +
             '<div class="xs-text muted-text">約占 65 歲以上人口 ' + d.d2Val.toFixed(2) + '%</div>' +
           '</div>' +
-          '<div>' +
-            '<div class="muted-text">中低收入戶（2026 年第 3 季）</div>' +
-            '<div class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + fmtInt(d.midLowP) + ' 人 <span class="xs-text muted-text" style="font-weight:400;">(' + d.midRate.toFixed(2) + '%)</span></div>' +
+          '<div class="resident-cell">' +
+            '<div class="resident-head">' +
+              '<span class="muted-text">中低收入戶</span>' +
+              '<span class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + fmtInt(d.midLowP) + ' 人 <span class="xs-text muted-text" style="font-weight:400;">(' + d.midRate.toFixed(2) + '%)</span></span>' +
+            '</div>' +
             '<div class="xs-text muted-text">' + fmtInt(d.midLowHh) + ' 戶</div>' +
           '</div>' +
-          '<div>' +
-            '<div class="muted-text">低收入戶（2026 年第 3 季，標準較嚴）</div>' +
-            '<div class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + fmtInt(d.lowP) + ' 人 <span class="xs-text muted-text" style="font-weight:400;">(' + d.lowRate.toFixed(2) + '%)</span></div>' +
+          '<div class="resident-cell">' +
+            '<div class="resident-head">' +
+              '<span class="muted-text">低收入戶（標準較嚴）</span>' +
+              '<span class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">' + fmtInt(d.lowP) + ' 人 <span class="xs-text muted-text" style="font-weight:400;">(' + d.lowRate.toFixed(2) + '%)</span></span>' +
+            '</div>' +
             '<div class="xs-text muted-text">' + fmtInt(d.lowHh) + ' 戶（與中低收分開統計）</div>' +
           '</div>' +
-          '<div class="span-full-2 border-top-soft">' +
-            '<div class="muted-text">2023 年度「每申報戶」年所得（第 25 百分位數 P25／中位數）</div>' +
-            '<div class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">約 ' + (d.incP25 / 10).toFixed(1) + ' 萬元 ／ ' + (d.incMed / 10).toFixed(1) + ' 萬元</div>' +
-            '<div class="xs-text muted-text" style="margin-top:2px;">不是個人年薪；P25 代表約四分之一的申報戶低於這個數字。僅含綜合所得稅申報核定戶，不含免報稅家庭。</div>' +
+          '<p class="overlap-line"><strong class="alert-text">提醒：</strong>各身分可能重疊，人數不可直接相加。</p>' +
+          '<div class="income-block">' +
+            '<div class="resident-head">' +
+              '<span class="muted-text">每申報戶年所得（P25／中位數）</span>' +
+              '<span class="mono-num ink-text" style="font-size:var(--fs-base); font-weight:700;">約 ' + (d.incP25 / 10).toFixed(1) + ' 萬元 ／ ' + (d.incMed / 10).toFixed(1) + ' 萬元</span>' +
+            '</div>' +
+            '<div class="xs-text muted-text" style="margin-top:2px;">不是個人年薪；P25 代表約四分之一的申報戶低於此數，僅含綜所稅申報核定戶。</div>' +
           '</div>';
 
         renderCitizenRankList();
@@ -3986,55 +4354,70 @@
         let list = [...rows].sort((a, b) => b.R - a.R);
         if (state.methodFilter === 'hasPlant') {
           list = list.filter((d) => (d.powerPlants.length + d.mfgPlants.length) > 0);
-        } else if (state.methodFilter !== 'all') {
+        } else if (state.methodFilter === 'q1' || state.methodFilter === 'q2') {
           list = list.filter((d) => d.quad === state.methodFilter);
         }
 
+        const tbody = document.getElementById('methodTableBody');
         if (list.length === 0) {
-          document.getElementById('methodTableBody').innerHTML =
-            '<tr><td colspan="5" class="muted-text" style="text-align:center; padding:24px 12px;">目前篩選與設定條件下沒有符合的行政區，請切換其他篩選或調整權重。</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="5" class="muted-text" style="text-align:center; padding:18px;">目前篩選條件下沒有符合的行政區。</td></tr>';
         } else {
-          document.getElementById('methodTableBody').innerHTML = list.map((d) => {
-            const mc = state.mcMap.get(d.id) || 0;
-            const plantTag = d.powerPlants.length > 0
-              ? ' <span class="xs-text alert-text" style="font-weight:400;">發電廠</span>'
-              : (d.mfgPlants.length > 0 ? ' <span class="xs-text muted-text" style="font-weight:400;">製造業 ' + d.mfgPlants.length + ' 廠</span>' : '');
-            return '<tr data-row-id="' + d.id + '" class="method-row' + (d.id === state.selectedId ? ' is-selected' : '') + '">' +
-              '<td class="col-nowrap ink-text" style="font-weight:700;">' + d.name + plantTag + '</td>' +
-              '<td class="col-right mono-num ink-text" style="font-weight:700;">' + d.R.toFixed(1) + '</td>' +
-              '<td class="col-right mono-num ink-text">' + fmtInt(d.Seq) + '</td>' +
-              '<td class="col-nowrap ink-text" style="font-weight:500;">' + d.quadLabel + '</td>' +
-              '<td class="col-right mono-num ' + (mc >= 70 ? 'alert-text' : 'muted-text') + '" style="font-weight:' + (mc >= 70 ? '700' : '400') + ';">' + mc + '%</td>' +
+          tbody.innerHTML = list.map((d) => {
+            const isSel = d.id === state.selectedId;
+            return '<tr class="method-row' + (isSel ? ' is-selected' : '') + '" data-mid="' + d.id + '" tabindex="0" aria-label="選取 ' + d.name + '">' +
+              '<td class="col-nowrap ink-text" style="font-weight:700;">' + d.name + ((d.powerPlants.length + d.mfgPlants.length) > 0 ? ' <span class="xs-text muted-text" style="font-weight:400;">(廠)</span>' : '') + '</td>' +
+              '<td class="col-right mono-num">' + d.R.toFixed(1) + ' <span class="xs-text muted-text">#' + d.rRank + '</span></td>' +
+              '<td class="col-right mono-num">' + fmtInt(d.Seq) + ' <span class="xs-text muted-text">#' + d.seqRank + '</span></td>' +
+              '<td class="col-nowrap"><span class="legend-dot" style="background:' + d.quadColor + '; margin-right:6px; vertical-align:middle;" aria-hidden="true"></span>' + d.quadLabel + '</td>' +
+              '<td class="col-right mono-num">' + (state.mcMap.get(d.id) || 0) + '%</td>' +
             '</tr>';
           }).join('');
 
-          document.querySelectorAll('.method-row').forEach((tr) => {
-            tr.addEventListener('click', () => selectDistrict(tr.getAttribute('data-row-id')));
+          tbody.querySelectorAll('tr.method-row').forEach((tr) => {
+            const id = tr.getAttribute('data-mid');
+            tr.addEventListener('click', () => selectDistrict(id));
+            tr.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                selectDistrict(id);
+              }
+            });
           });
         }
       }
-      // 產生適合傳給家人的自然口語摘要（完全不含 Rᵢ、Sₑ、人當量；固定採用預設設定與 ≥35°C）
+
+      // 同步顯示方法頁進階參數目前狀態，避免收合後忘記已切換範圍或權重
+      function updateAdvancedStatusText() {
+        const el = document.getElementById('advancedStatusText');
+        if (!el) return;
+        const p1Txt = state.p1Scope === 'all' ? '含電廠(8區)' : '僅製造(6區)';
+        const d3Txt = state.d3Mode === 'mid' ? '中低收 1.1.6' : '低收 1.1.2';
+        const wH = Math.round(state.weightH * 100);
+        const wB = Math.round(state.weightB * 100);
+        const wTxt = (wH === 50 && wB === 50) ? '等權 50/50' : ('權重 E:' + wH + '/' + (100 - wH) + ' · V:' + wB + '/' + (100 - wB));
+        const isModified = state.p1Scope !== 'all' || state.d3Mode !== 'mid' || wH !== 50 || wB !== 50 || state.showLabels !== 'key';
+        el.textContent = (isModified ? '已調整：' : '目前：') + p1Txt + ' · ' + d3Txt + ' · ' + wTxt;
+        el.classList.toggle('is-modified', isModified);
+      }
+
+      // 組合可複製與分享的「查我家」行政區摘要文字
       function buildDistrictSummaryText(d) {
         const pctR = topPctOf(d.rRank, state.defaultComputed.length);
-        const heatRank = state.defaultBenchmarks.heat.rankMap.get(d.id);
         const totalPlants = d.powerPlants.length + d.mfgPlants.length;
-        const plantLine = totalPlants === 0
-          ? '・區內列管大廠：無'
-          : '・區內列管大廠：共 ' + totalPlants + ' 處（發電廠 ' + d.powerPlants.length + ' 座、製造業 ' + d.mfgPlants.length + ' 廠）';
+        const plantStr = totalPlants === 0
+          ? '區內無列管大型排放源'
+          : '區內列管大廠共 ' + totalPlants + ' 處（發電廠 ' + d.powerPlants.length + ' 座、製造業 ' + d.mfgPlants.length + ' 廠）';
         const lines = [
-          '【碳開來看｜新北市 ' + d.name + ' 狀況摘要】',
-          '綜合壓力在全市 29 區排第 ' + d.rRank + ' 名（前 ' + pctR + '%｜' + d.quadLabel + '）。',
-          d.citizenVerdict,
-          '・高溫（2020–2024 年資料平均）：每年達 35°C 以上' + fmtHeatDaysPlain(d.h35) + '（全市第 ' + heatRank + ' 高）',
-          plantLine,
-          '・老屋與租屋：30 年以上老屋 ' + d.b1.toFixed(1) + '%、租用率 ' + d.b2Val.toFixed(1) + '%',
-          '・用電參考：住宅與非營業場所平均年用電 ' + fmtInt(d.p2) + ' 度／用戶（不含營業商店與大工業）',
-          '・居民概況：65 歲以上占 ' + d.d1Val.toFixed(1) + '%（全區 ' + fmtInt(d.pop) + ' 人）；獨居長輩 ' + fmtInt(d.elaQ1) + ' 人、中低收 ' + fmtInt(d.midLowP) + ' 人、低收 ' + fmtInt(d.lowP) + ' 人（各自獨立不可相加）'
+          '【碳開來看｜新北市 ' + d.name + ' 摘要】',
+          '綜合壓力：全市第 ' + d.rRank + ' 名（前 ' + pctR + '%）｜' + d.quadLabel,
+          '每年達 35°C 以上天數：' + fmtHeatDaysPlain(d.h35) + '（2020–2024 年平均）',
+          '排放來源：' + plantStr,
+          '居住條件：30 年以上老屋 ' + d.b1.toFixed(1) + '%｜住宅租用率 ' + d.b2Val.toFixed(1) + '%',
+          '非營業平均年用電：' + fmtInt(d.p2) + ' 度／用戶（2025 年）',
+          '居民結構：65 歲以上 ' + d.d1Val.toFixed(1) + '%｜獨居長輩 ' + fmtInt(d.elaQ1) + ' 人｜中低收 ' + fmtInt(d.midLowP) + ' 人｜低收 ' + fmtInt(d.lowP) + ' 人（各身分可能重疊，不可直接相加）',
+          '每申報戶年所得（2023 年度）：P25 約 ' + (d.incP25 / 10).toFixed(1) + ' 萬元／中位數約 ' + (d.incMed / 10).toFixed(1) + ' 萬元',
+          '（補充：2026 年首期碳費實收 49.7 億元，其中公正轉型專款編列 2 億元。）'
         ];
-        if (d.b1 >= 35 && d.new20 >= 30) {
-          lines.push('（小提醒：這區新舊屋比例都高，全區平均不能代表單一社區。）');
-        }
-        lines.push('（補充：2026 年首期碳費實收 49.7 億元，其中公正轉型專款編列 2 億元。）');
         return lines.join('\n');
       }
 
@@ -4079,7 +4462,7 @@
           btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
         });
         document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
-          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab')));
+          btn.addEventListener('click', () => switchTab(btn.getAttribute('data-jump-tab'), btn.getAttribute('data-jump-target')));
         });
 
         document.querySelectorAll('.toggle-law-btn').forEach((btn) => {
@@ -4389,6 +4772,7 @@
           btn.addEventListener('click', () => {
             state.showLabels = btn.getAttribute('data-labels');
             setSegmentedActive('.label-btn', 'data-labels', state.showLabels);
+            updateAdvancedStatusText();
             renderMethodTab();
           });
         });
@@ -4405,6 +4789,7 @@
           btn.addEventListener('click', () => {
             state.p1Scope = btn.getAttribute('data-p1scope');
             setSegmentedActive('.p1scope-btn', 'data-p1scope', state.p1Scope);
+            updateAdvancedStatusText();
             refreshMethodCalculations();
           });
         });
@@ -4413,6 +4798,7 @@
           btn.addEventListener('click', () => {
             state.d3Mode = btn.getAttribute('data-d3mode');
             setSegmentedActive('.d3mode-btn', 'data-d3mode', state.d3Mode);
+            updateAdvancedStatusText();
             refreshMethodCalculations();
           });
         });
@@ -4423,6 +4809,7 @@
           const v = Number(ev.target.value);
           state.weightH = v / 100;
           document.getElementById('wHLabel').textContent = '高溫 ' + v + '%｜排放與用電 ' + (100 - v) + '%';
+          updateAdvancedStatusText();
           calculateAll();
           renderMethodTab();
         });
@@ -4430,6 +4817,7 @@
           const v = Number(ev.target.value);
           state.weightB = v / 100;
           document.getElementById('wBLabel').textContent = '居住條件 ' + v + '%｜人口社經 ' + (100 - v) + '%';
+          updateAdvancedStatusText();
           calculateAll();
           renderMethodTab();
         });
@@ -4452,6 +4840,7 @@
           setSegmentedActive('.hmetric-btn', 'data-hmetric', 'h35');
           setSegmentedActive('.p1scope-btn', 'data-p1scope', 'all');
           setSegmentedActive('.d3mode-btn', 'data-d3mode', 'mid');
+          updateAdvancedStatusText();
           refreshMethodCalculations();
           showToast('已恢復等權與預設設定');
         });
@@ -4491,22 +4880,24 @@
         calculateDefaultBaseline();
         calculateAll();
         runMonteCarlo(1000);
+        updateAdvancedStatusText();
         renderCitizenSelect();
         renderCitizenHome();
         renderPriorityOutcome();
         renderMethodTab();
       }
 
-      window.addEventListener('DOMContentLoaded', () => {
-        try {
-          initEvents();
-          refreshAllCalculations();
-          renderLedger();
-        } catch (err) {
-          console.error('初始化錯誤：', err);
-          showToast('頁面初始化發生錯誤，請檢查主控台訊息');
-        }
-      });
+      function initApp() {
+        renderLedger();
+        refreshAllCalculations();
+        initEvents();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+      } else {
+        initApp();
+      }
     })();
   </script>
 </body>
