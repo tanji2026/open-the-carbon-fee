@@ -48,7 +48,7 @@ graph TD
     subgraph Logic_Zone [運算層：雙軌設計]
         direction LR
         BaseEngine["預設基準運算模組<br/>固定參數與雙軸四象限"]:::logic
-        RuleEngine["法規與預算對照模組<br/>用途核對與參與管道"]:::logic
+        RuleEngine["預算與法規對照模組<br/>用途核對與參與管道"]:::logic
         TestEngine["方法檢驗與敏感度試算模組<br/>門檻與權重獨立切換"]:::verify
     end
 
@@ -57,7 +57,7 @@ graph TD
         ClimateData[("氣象與空間圖資<br/>網格高溫與行政區界")]:::data
         EmitData[("排放與能源統計<br/>列管排放與非營業用電")]:::data
         SocioData[("居住與社福人口<br/>屋齡租屋、高齡獨居與弱勢")]:::data
-        PolicyData[("預算與氣候法規<br/>基金預算表與相關辦法")]:::data
+        PolicyData[("預算與法規<br/>基金預算表與相關辦法")]:::data
         FutureExt[("後續擴充預留<br/>延伸後端與全國縣市資料")]:::future
     end
 
@@ -66,7 +66,7 @@ graph TD
     ClimateData & EmitData & SocioData -- "3. 原始指標與對照資料" --> TestEngine
 
     BaseEngine -- "4. 預設結果" --> MyDist & Rank
-    RuleEngine -- "5. 預算科目" --> Ledger & Home
+    RuleEngine -- "5. 預算與法規" --> Ledger & Home
     TestEngine -- "6. 檢驗結果" --> Method
     FutureExt -. "預留後續擴充" .-> Data_Zone
 ```
